@@ -26,7 +26,7 @@ jobs:
       - name: List gallery photos
         run: |
           cd images/gallery
-          ls -1 | grep -iE '\.(jpe?g|png|webp|gif|avif)$' | jq -R . | jq -s . > gallery.json || echo "[]" > gallery.json
+          ls -1 | grep -iE '\.(jpe?g|png|webp|gif|avif|mp4|webm|mov|m4v)$' | jq -R . | jq -s . > gallery.json || echo "[]" > gallery.json
           cat gallery.json
 
       # Tag the stylesheet and scripts with this commit so browsers never mix

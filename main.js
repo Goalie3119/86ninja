@@ -21,7 +21,12 @@
   const onScroll = () => {
     topbar.classList.toggle("scrolled", scrollY > 40);
     toTop.classList.toggle("show", scrollY > innerHeight * 0.8);
+    stickyBook.classList.toggle("show", scrollY > innerHeight * 0.8 && !bookVisible);
   };
+  const stickyBook = document.getElementById("sticky-book");
+  let bookVisible = false;
+  new IntersectionObserver(([entry]) => { bookVisible = entry.isIntersecting; onScroll(); })
+    .observe(document.getElementById("book"));
   toTop.addEventListener("click", () => {
     scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" });
     document.querySelector(".brand").focus({ preventScroll: true });
@@ -29,26 +34,8 @@
   addEventListener("scroll", onScroll, { passive: true });
   onScroll();
 
-  // ---------- Color remote ----------
-  const swatches = document.querySelectorAll(".swatch");
-  let glow = "#00e5ff";
-
-  function setGlow(color) {
-    glow = color;
-    root.style.setProperty("--glow", color);
-    swatches.forEach((s) => s.setAttribute("aria-pressed", String(s.dataset.glow === color)));
-    try { localStorage.setItem("dojoglow-color", color); } catch {}
-  }
-
-  swatches.forEach((s) => {
-    s.style.background = s.dataset.glow;
-    s.addEventListener("click", () => setGlow(s.dataset.glow));
-  });
-
-  try {
-    const saved = localStorage.getItem("dojoglow-color");
-    if (saved && [...swatches].some((s) => s.dataset.glow === saved)) setGlow(saved);
-  } catch {}
+  // Dojoglow neon blue; the light cycles read it from the stylesheet
+  const glow = getComputedStyle(root).getPropertyValue("--glow").trim() || "#2f86ff";
 
   // ---------- Light-cycle race ----------
   // Top-down arena: riders move on a grid, leave trails that fade out, steer away from walls and
@@ -56,7 +43,8 @@
   const canvas = document.querySelector(".arena");
   const ctx = canvas.getContext("2d");
   const motionBox = document.getElementById("motion");
-  const NEON = ["#00e5ff", "#ff8a00", "#ff2bd6", "#39ff14", "#fff200", "#ff3b5c", "#9d7bff", "#f4fbff"];
+  // On brand: the lead rider in Dojoglow blue, the rest in other blues, white and one violet accent
+  const NEON = ["#2f86ff", "#5ad1ff", "#f4fbff", "#1f4dff", "#00e5ff", "#9ccaff", "#7a5cff", "#4f9dff"];
   const TRAIL_LIFE = 5200;   // ms a trail stays on the floor
   const DIRS = [[1, 0], [0, 1], [-1, 0], [0, -1]];
   let w = 0, h = 0, dpr = 1, cell = 14, cols = 0, rows = 0;
@@ -259,7 +247,6 @@
     ctx.clearRect(0, 0, w, h);
     drawGrid();
     ctx.drawImage(gridLayer, 0, 0, w, h);
-    riders[0].color = glow; // the lead rider wears the visitor's color
     ctx.globalCompositeOperation = "lighter";
     ctx.lineCap = "butt"; ctx.lineJoin = "miter";
     for (const r of riders) {
@@ -354,7 +341,6 @@
   layout();
   if (reduceMotion) { motionBox.checked = false; settle(); } else start();
   motionBox.addEventListener("change", () => (motionBox.checked ? start() : stop()));
-  swatches.forEach((s) => s.addEventListener("click", () => { if (!running) draw(); }));
   // Only race while the hero is on screen, to save battery
   new IntersectionObserver(([entry]) => {
     heroVisible = entry.isIntersecting;
@@ -367,12 +353,13 @@
   });
 
   // ---------- Gallery ----------
-  // Every photo in images/gallery/ shows up here. The file name becomes the caption:
+  // Every photo or video in images/gallery/ shows up here. The file name becomes the caption:
   // "01-gr86-starlight-headliner.jpg" shows as "Gr86 Starlight Headliner" (a leading number only sets the order).
   // On GitHub Pages the photo list (gallery.json) is written automatically on each upload;
   // locally it falls back to reading the folder listing.
   const GALLERY_DIR = "images/gallery/";
-  const IMAGE_RE = /\.(jpe?g|png|webp|gif|avif)$/i;
+  const IMAGE_RE = /\.(jpe?g|png|webp|gif|avif|mp4|webm|mov|m4v)$/i;
+  const VIDEO_RE = /\.(mp4|webm|mov|m4v)$/i;
 
   async function listGallery() {
     try {
@@ -466,8 +453,12 @@
     files.sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
     track.innerHTML = files.map((f, i) => {
       const caption = esc(captionFor(f));
+      const src = GALLERY_DIR + encodeURIComponent(f);
+      const media = VIDEO_RE.test(f)
+        ? `<video src="${src}" muted loop playsinline controls preload="metadata" aria-label="${caption}"></video>`
+        : `<img src="${src}" alt="${caption}" loading="${i < 2 ? "eager" : "lazy"}">`;
       return `<figure class="slide" aria-roledescription="slide" aria-label="${i + 1} of ${files.length}">
-        <img src="${GALLERY_DIR}${encodeURIComponent(f)}" alt="${caption}" loading="${i < 2 ? "eager" : "lazy"}">
+        ${media}
         ${caption ? `<figcaption>${caption}</figcaption>` : ""}
       </figure>`;
     }).join("");
@@ -477,6 +468,14 @@
     const single = files.length === 1;
     prevBtn.hidden = nextBtn.hidden = count.hidden = single;
     updateCarousel();
+    // Videos play silently while they're the slide in view, and pause when swiped away
+    const videoObserver = new IntersectionObserver((entries) => {
+      for (const e of entries) {
+        if (e.isIntersecting && !reduceMotion) e.target.play().catch(() => {});
+        else e.target.pause();
+      }
+    }, { threshold: 0.6 });
+    track.querySelectorAll("video").forEach((v) => videoObserver.observe(v));
   });
 
   // ---------- Meets ----------
@@ -636,10 +635,18 @@
   const status = document.getElementById("form-status");
   const submitBtn = form.querySelector('button[type="submit"]');
   const nameInput = document.getElementById("f-name");
-  const contactInput = document.getElementById("f-contact");
+  const phoneInput = document.getElementById("f-phone");
+  const dateInput = document.getElementById("f-date");
   const serviceBoxes = [...form.querySelectorAll('input[name="service"]')];
+  const starBox = document.getElementById("svc-starlight");
+  const packages = document.getElementById("star-packages");
+  const packageRadios = [...form.querySelectorAll('input[name="package"]')];
+  const estimate = document.getElementById("estimate");
 
-  const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i;
+  // No booking dates in the past
+  const now = new Date();
+  dateInput.min = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+
   function isPhone(v) {
     if (!/^[\d\s().+-]+$/.test(v)) return false;
     const digits = v.replace(/\D/g, "");
@@ -665,11 +672,10 @@
       return setError("err-name", nameInput, v.length >= 2 ? "" : "Enter your name.") ? null : nameInput;
     },
     () => {
-      const v = contactInput.value.trim();
-      const msg = !v ? "Enter an email or phone number so I can reply."
-        : EMAIL_RE.test(v) || isPhone(v) ? ""
-        : "Enter a valid email (name@example.com) or a 10-digit phone number.";
-      return setError("err-contact", contactInput, msg) ? null : contactInput;
+      const v = phoneInput.value.trim();
+      const msg = !v ? "Enter your phone number so I can text you a quote."
+        : isPhone(v) ? "" : "Enter a 10-digit phone number, like (813) 555-0123.";
+      return setError("err-phone", phoneInput, msg) ? null : phoneInput;
     },
     () => {
       const car = carValue();
@@ -687,12 +693,31 @@
       setError("err-services", null, ok ? "" : "Choose at least one thing you're interested in.");
       return ok ? null : serviceBoxes[0];
     },
+    () => {
+      const ok = !starBox.checked || packageRadios.some((r) => r.checked);
+      setError("err-package", null, ok ? "" : "Pick how many stars you want.");
+      return ok ? null : packageRadios[0];
+    },
   ];
+
+  // Star packages show once Starlight Headliner is ticked, with a running estimate
+  function updatePackages() {
+    packages.hidden = !starBox.checked;
+    const pick = packageRadios.find((r) => r.checked);
+    const others = serviceBoxes.filter((b) => b.checked && b !== starBox).map((b) => b.value);
+    const parts = [];
+    if (starBox.checked && pick) parts.push(`Starlight Headliner, ${pick.value.replace(/ \(.*/, "")}: ${pick.value.match(/\$\d+/)[0]}`);
+    if (others.length) parts.push(`${others.join(" and ")} ${others.length > 1 ? "are" : "is"} quoted per car`);
+    estimate.hidden = !parts.length;
+    estimate.textContent = parts.length ? `Estimate: ${parts.join(". ")}.` : "";
+  }
+  serviceBoxes.forEach((b) => b.addEventListener("change", updatePackages));
+  packageRadios.forEach((r) => r.addEventListener("change", () => { updatePackages(); checks[4](); }));
 
   // Clear a field's error as soon as it's fixed
   nameInput.addEventListener("input", () => nameInput.getAttribute("aria-invalid") === "true" && checks[0]());
-  contactInput.addEventListener("input", () => contactInput.getAttribute("aria-invalid") === "true" && checks[1]());
-  contactInput.addEventListener("blur", () => contactInput.value.trim() && checks[1]());
+  phoneInput.addEventListener("input", () => phoneInput.getAttribute("aria-invalid") === "true" && checks[1]());
+  phoneInput.addEventListener("blur", () => phoneInput.value.trim() && checks[1]());
   [yearSel, makeSel, modelSel, makeOther, modelOther].forEach((el) =>
     el.addEventListener("change", () => document.getElementById("err-car").textContent && checks[2]()));
   serviceBoxes.forEach((b) => b.addEventListener("change", () => document.getElementById("err-services").textContent && checks[3]()));
@@ -709,17 +734,22 @@
 
     const car = carValue();
     const services = serviceBoxes.filter((b) => b.checked).map((b) => b.value);
+    const pick = packageRadios.find((r) => r.checked);
+    const date = dateInput.value
+      ? new Date(dateInput.value + "T12:00").toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" })
+      : "Flexible";
     const payload = {
       _subject: `New build request: ${car.year} ${car.make} ${car.model}`,
       _template: "table",
       _honey: form.elements._honey.value,
       Name: nameInput.value.trim(),
-      Contact: contactInput.value.trim(),
+      Phone: phoneInput.value.trim(),
       Car: `${car.year} ${car.make} ${car.model}`,
       "Interested in": services.join(", "),
+      "Star package": starBox.checked && pick ? pick.value : "(not ordering a headliner)",
+      "Preferred date": date,
       Notes: form.elements.notes.value.trim() || "(none)",
     };
-    if (EMAIL_RE.test(payload.Contact)) payload._replyto = payload.Contact;
 
     submitBtn.disabled = true;
     submitBtn.textContent = "Sending…";
@@ -739,10 +769,11 @@
         return;
       }
       if (!res.ok || String(data.success) !== "true") throw new Error(data.message || res.status);
-      status.textContent = "Request sent. I'll get back to you within a day.";
+      status.textContent = "Request sent. I'll text you a quote and open dates within a day.";
       status.className = "form-status sent";
       form.reset();
       resetVehicle();
+      updatePackages();
     } catch (err) {
       console.error("Booking request failed:", err);
       status.textContent = "Your request didn't go through. Check your connection and try again, or message me on TikTok @86ninja_.";

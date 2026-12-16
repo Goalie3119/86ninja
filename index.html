@@ -3,18 +3,27 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Dojoglow</title>
-  <meta name="description" content="Starlight Headliners, Under Glow and Ambient Interior lighting, installed by hand. Plus the local car meet calendar.">
+  <title>Dojoglow | Custom Car Lighting in Tampa</title>
+  <meta name="description" content="Starlight Headliners, Under Glow and Ambient Interior lighting, installed by hand in Tampa by 86ninja. Book your build online.">
+  <meta name="theme-color" content="#000000">
+  <link rel="icon" href="images/brand/favicon.png" type="image/png">
+  <link rel="apple-touch-icon" href="images/brand/apple-touch-icon.png">
+  <!-- Link previews (texts, socials) show the fine-china logo -->
+  <meta property="og:title" content="Dojoglow | Custom Car Lighting in Tampa">
+  <meta property="og:description" content="Starlight Headliners, Under Glow and Ambient Interior lighting by 86ninja. Book your build online.">
+  <meta property="og:image" content="https://goalie3119.github.io/86ninja/images/brand/og-image.jpg">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Michroma&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css?v=dev">
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
 
   <header class="topbar">
-    <a class="brand" href="#top"><span class="logo-katana" aria-hidden="true"></span>Dojoglow</a>
+    <a class="brand" href="#top" aria-label="Dojoglow, back to top"><img src="images/brand/logo-white.png" width="1200" height="773" alt=""></a>
     <button class="menu-btn" aria-expanded="false" aria-controls="main-nav">
       <span class="menu-icon" aria-hidden="true"></span>
       <span class="menu-text">Menu</span>
@@ -30,34 +39,33 @@
   </header>
 
   <main id="main">
-    <!-- Hero: a top-down light-cycle race drawn on the canvas; the color remote recolors the page and the lead rider. -->
+    <!-- Hero: the neon logo over a top-down light-cycle race drawn on the canvas -->
     <section class="hero" id="top">
       <canvas class="arena" aria-hidden="true"></canvas>
       <div class="hero-inner">
-        <h1>Your car, after dark.</h1>
+        <h1 class="hero-logo"><img src="images/brand/logo-white.png" width="1200" height="773" alt="Dojoglow"></h1>
+        <p class="tagline">Your car, after dark.</p>
         <p class="lede">Starlight Headliners, Under Glow and Ambient Interior lighting, wired clean and installed by hand in Tampa by 86ninja.</p>
         <div class="hero-actions">
           <a class="btn" href="#book">Book a Build</a>
-          <a class="btn btn-ghost" href="#meets">See Upcoming Meets</a>
+          <a class="btn btn-ghost" href="#gallery">See Recent Builds</a>
         </div>
       </div>
-
-      <div class="remote" role="group" aria-labelledby="remote-label">
-        <p id="remote-label" class="remote-label">Pick a Color — the Page Follows It</p>
-        <div class="swatches">
-          <button class="swatch" data-glow="#00e5ff" aria-label="Cyan" aria-pressed="true"></button>
-          <button class="swatch" data-glow="#ff8a00" aria-label="Orange" aria-pressed="false"></button>
-          <button class="swatch" data-glow="#ff2bd6" aria-label="Magenta" aria-pressed="false"></button>
-          <button class="swatch" data-glow="#39ff14" aria-label="Lime" aria-pressed="false"></button>
-          <button class="swatch" data-glow="#9d7bff" aria-label="Violet" aria-pressed="false"></button>
-        </div>
-        <label class="motion-toggle">
-          <input type="checkbox" id="motion" checked>
-          Light Cycles
-        </label>
-      </div>
-
+      <label class="motion-toggle">
+        <input type="checkbox" id="motion" checked>
+        Light Cycles
+      </label>
       <div class="ground" aria-hidden="true"></div>
+    </section>
+
+    <!-- Credibility at a glance -->
+    <section class="proof" aria-label="Why Dojoglow">
+      <ul>
+        <li><strong>15.7K</strong>TikTok Followers</li>
+        <li><strong>1.7M</strong>Likes on Install Videos</li>
+        <li><strong>Tampa, FL</strong>Local, Hands-On Installs</li>
+        <li><strong>1 Day</strong>Quote by Text</li>
+      </ul>
     </section>
 
     <section class="work" id="work" aria-labelledby="work-title">
@@ -171,7 +179,12 @@
     <section class="book" id="book" aria-labelledby="book-title">
       <div class="book-copy">
         <h2 id="book-title">Book a Build</h2>
-        <p>Tell me about the car and what you're after. I'll reply within a day with a quote and open dates.</p>
+        <p>No more back-and-forth in the DMs. Send everything in one go and I'll text you a quote and open dates within a day.</p>
+        <ol class="steps">
+          <li><strong>Send Your Request</strong>Your car, what you want and when. Takes about a minute.</li>
+          <li><strong>Get a Quote by Text</strong>I'll text you the price and the dates I have open.</li>
+          <li><strong>Drive Away Glowing</strong>Drop the car off on your date and pick it up lit.</li>
+        </ol>
         <p class="contact-line">Or message me on TikTok <a href="https://www.tiktok.com/@86ninja_" rel="noopener">@86ninja_</a></p>
       </div>
       <form class="book-form" id="book-form" novalidate>
@@ -179,9 +192,9 @@
           <input name="name" id="f-name" autocomplete="name" required aria-describedby="err-name">
           <span class="field-error" id="err-name"></span>
         </label>
-        <label>Email or Phone Number
-          <input name="contact" id="f-contact" autocomplete="email" required aria-describedby="err-contact" placeholder="you@email.com or (813) 555-0123">
-          <span class="field-error" id="err-contact"></span>
+        <label>Phone Number
+          <input name="phone" id="f-phone" type="tel" autocomplete="tel" inputmode="tel" required aria-describedby="err-phone" placeholder="(813) 555-0123">
+          <span class="field-error" id="err-phone"></span>
         </label>
         <fieldset class="vehicle">
           <legend>Your Car</legend>
@@ -212,11 +225,22 @@
         </fieldset>
         <fieldset class="services" aria-describedby="err-services">
           <legend>What Are You Interested In?</legend>
-          <label class="check"><input type="checkbox" name="service" value="Starlight Headliner"> Starlight Headliner</label>
+          <label class="check"><input type="checkbox" name="service" value="Starlight Headliner" id="svc-starlight"> Starlight Headliner</label>
+          <div class="star-packages" id="star-packages" role="radiogroup" aria-labelledby="pkg-label" aria-describedby="err-package" hidden>
+            <p class="pkg-label" id="pkg-label">Pick a Star Package</p>
+            <label class="pkg"><input type="radio" name="package" value="500 stars ($400)"><span><strong>500 Stars</strong>$400</span></label>
+            <label class="pkg"><input type="radio" name="package" value="750 stars ($500)"><span><strong>750 Stars</strong>$500</span></label>
+            <label class="pkg"><input type="radio" name="package" value="1,000 stars ($600)"><span><strong>1,000 Stars</strong>$600</span></label>
+            <span class="field-error" id="err-package"></span>
+          </div>
           <label class="check"><input type="checkbox" name="service" value="Under Glow"> Under Glow</label>
           <label class="check"><input type="checkbox" name="service" value="Ambient Interior"> Ambient Interior</label>
           <span class="field-error" id="err-services"></span>
         </fieldset>
+        <label><span>Preferred Date <span class="optional">(Optional)</span></span>
+          <input type="date" name="date" id="f-date">
+        </label>
+        <p class="estimate" id="estimate" hidden></p>
         <label>Anything Else?
           <textarea name="notes" rows="4" placeholder="Colors, inspiration, deadline for a meet…"></textarea>
         </label>
@@ -232,6 +256,9 @@
   <button class="to-top" id="to-top" type="button" aria-label="Back to top">
     <span class="to-top-katana" aria-hidden="true"></span>
   </button>
+
+  <!-- Phones: a booking button that stays in reach while scrolling -->
+  <a class="sticky-book" id="sticky-book" href="#book">Book a Build</a>
 
   <footer class="foot">
     <p>Dojoglow. Lighting installs by appointment. <a href="https://www.tiktok.com/@86ninja_" rel="noopener">TikTok @86ninja_</a></p>
