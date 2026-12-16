@@ -1,6 +1,7 @@
 (() => {
   const root = document.documentElement;
   const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
   // ---------- Mobile menu ----------
   const menuBtn = document.querySelector(".menu-btn");
@@ -352,42 +353,83 @@
     resizeTimer = setTimeout(() => { layout(); if (!running) settle(); }, 150);
   });
 
-  // ---------- Gallery ----------
-  // Every photo or video in images/gallery/ shows up here. The file name becomes the caption:
-  // "01-gr86-starlight-headliner.jpg" shows as "Gr86 Starlight Headliner" (a leading number only sets the order).
-  // On GitHub Pages the photo list (gallery.json) is written automatically on each upload;
-  // locally it falls back to reading the folder listing.
-  const GALLERY_DIR = "images/gallery/";
-  const IMAGE_RE = /\.(jpe?g|png|webp|gif|avif|mp4|webm|mov|m4v)$/i;
-  const VIDEO_RE = /\.(mp4|webm|mov|m4v)$/i;
-
-  async function listGallery() {
+  // ---------- Editable content ----------
+  // The site's words live in plain text files he can edit on GitHub:
+  //   content/site.txt          "name: text" lines; each fills the element marked data-text="name"
+  //   images/gallery/captions.txt  "file name: caption" lines for gallery photos and videos
+  //   content/reviews/*.txt     one review per file
+  // If a file is missing or a line is blank, the text already in the page stays.
+  async function fetchText(path) {
     try {
-      const res = await fetch(GALLERY_DIR + "gallery.json", { cache: "no-cache" });
-      if (res.ok) return (await res.json()).filter((f) => IMAGE_RE.test(f));
+      const res = await fetch(path, { cache: "no-cache" });
+      if (res.ok) return await res.text();
     } catch {}
-    // On a github.io address, ask GitHub for the folder contents directly
+    return null;
+  }
+
+  // "name: value" lines into a map; # lines are notes
+  function parsePairs(text) {
+    const map = new Map();
+    for (const raw of (text || "").split(/\r?\n/)) {
+      const line = raw.trim();
+      if (!line || line.startsWith("#")) continue;
+      const i = line.indexOf(":");
+      if (i < 1) continue;
+      const value = line.slice(i + 1).trim();
+      if (value) map.set(line.slice(0, i).trim().toLowerCase(), value);
+    }
+    return map;
+  }
+
+  // Files in a site folder. On GitHub Pages the deploy writes a list file (e.g. gallery.json);
+  // failing that, ask GitHub for the folder; locally, read the dev server's folder listing.
+  async function listFolder(dir, listFile, re) {
+    try {
+      const res = await fetch(dir + listFile, { cache: "no-cache" });
+      if (res.ok) return (await res.json()).filter((f) => re.test(f));
+    } catch {}
     const gh = location.hostname.match(/^([^.]+)\.github\.io$/);
     if (gh) {
       try {
         const repo = location.pathname.split("/")[1] || `${gh[1]}.github.io`;
-        const res = await fetch(`https://api.github.com/repos/${gh[1]}/${repo}/contents/${GALLERY_DIR}`);
-        if (res.ok) return (await res.json()).map((f) => f.name).filter((f) => IMAGE_RE.test(f));
+        const res = await fetch(`https://api.github.com/repos/${gh[1]}/${repo}/contents/${dir}`);
+        if (res.ok) return (await res.json()).map((f) => f.name).filter((f) => re.test(f));
       } catch {}
     }
     try {
-      const res = await fetch(GALLERY_DIR, { cache: "no-cache" });
+      const res = await fetch(dir, { cache: "no-cache" });
       if (res.ok) {
         const doc = new DOMParser().parseFromString(await res.text(), "text/html");
         return [...doc.querySelectorAll("a[href]")]
           .map((a) => decodeURIComponent(a.getAttribute("href").split("/").pop()))
-          .filter((f) => IMAGE_RE.test(f));
+          .filter((f) => re.test(f));
       }
     } catch {}
     return [];
   }
+  const byName = (a, b) => a.localeCompare(b, undefined, { numeric: true });
 
-  function captionFor(file) {
+  const siteText = fetchText("content/site.txt").then(parsePairs);
+  siteText.then((text) => {
+    document.querySelectorAll("[data-text]").forEach((el) => {
+      const value = text.get(el.dataset.text.toLowerCase());
+      if (value) el.textContent = value;
+    });
+    updatePackages(); // prices in the estimate follow the edited text
+  });
+
+  // ---------- Gallery ----------
+  // Every photo or video in images/gallery/ shows up here, in file-name order. Its caption comes
+  // from captions.txt, or else from the file name: "01-gr86-starlight-headliner.jpg" shows as
+  // "Gr86 Starlight Headliner" (a leading number only sets the order).
+  const GALLERY_DIR = "images/gallery/";
+  const IMAGE_RE = /\.(jpe?g|png|webp|gif|avif|mp4|webm|mov|m4v)$/i;
+  const VIDEO_RE = /\.(mp4|webm|mov|m4v)$/i;
+  const captions = fetchText(GALLERY_DIR + "captions.txt").then(parsePairs);
+
+  function captionFor(file, written) {
+    const own = written.get(file.toLowerCase());
+    if (own) return own;
     return file
       .replace(IMAGE_RE, "")
       .replace(/^\d+[-_ ]+/, "")
@@ -448,11 +490,11 @@
   track.addEventListener("scroll", updateCarousel, { passive: true });
   addEventListener("resize", updateCarousel);
 
-  listGallery().then((files) => {
+  Promise.all([listFolder(GALLERY_DIR, "gallery.json", IMAGE_RE), captions]).then(([files, written]) => {
     if (!files.length) return; // keep the placeholder tiles
-    files.sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+    files.sort(byName);
     track.innerHTML = files.map((f, i) => {
-      const caption = esc(captionFor(f));
+      const caption = esc(captionFor(f, written));
       const src = GALLERY_DIR + encodeURIComponent(f);
       const media = VIDEO_RE.test(f)
         ? `<video src="${src}" muted loop playsinline controls preload="metadata" aria-label="${caption}"></video>`
@@ -478,52 +520,51 @@
     track.querySelectorAll("video").forEach((v) => videoObserver.observe(v));
   });
 
-  // ---------- Meets ----------
-  const list = document.getElementById("meet-list");
-  const tabs = { upcoming: document.getElementById("tab-upcoming"), past: document.getElementById("tab-past") };
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-  const parse = (d) => { const [y, m, day] = d.split("-").map(Number); return new Date(y, m - 1, day); };
-  const meets = (window.MEETS || []).map((m) => ({ ...m, when: parse(m.date) }));
-  const upcoming = meets.filter((m) => m.when >= today).sort((a, b) => a.when - b.when);
-  const past = meets.filter((m) => m.when < today).sort((a, b) => b.when - a.when);
+  // ---------- Reviews ----------
+  // Each .txt file in content/reviews/ is one review: detail lines (Name:, Car:, Work:, Stars:,
+  // Featured:), a blank line, then the review itself.
+  const REVIEWS_DIR = "content/reviews/";
 
-  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-
-  function render(which) {
-    const items = which === "upcoming" ? upcoming : past;
-    if (!items.length) {
-      list.innerHTML = `<li class="meet-empty">${which === "upcoming"
-        ? "No meets on the calendar yet. Check back soon, or follow on Instagram for pop-ups."
-        : "No recaps yet."}</li>`;
-      return;
-    }
-    list.innerHTML = items.map((m) => {
-      const month = m.when.toLocaleDateString(undefined, { month: "short", year: "numeric" });
-      const weekday = m.when.toLocaleDateString(undefined, { weekday: "long" });
-      const recap = m.recap
-        ? `<details class="details"><summary>Read the recap</summary><p>${esc(m.recap)}</p></details>`
-        : "";
-      return `<li class="meet">
-        <time datetime="${m.date}"><div class="day">${m.when.getDate()}</div><div class="month">${month}</div></time>
-        <div>
-          <h3>${esc(m.title)}</h3>
-          <p class="where">${esc(weekday)}${m.time ? ", " + esc(m.time) : ""} at ${esc(m.location)}</p>
-          <p>${esc(m.summary)}</p>
-          ${recap}
-        </div>
-      </li>`;
-    }).join("");
+  function parseReview(text) {
+    const [head, ...body] = text.replace(/\r/g, "").trim().split(/\n\s*\n/);
+    const info = parsePairs(head);
+    const quote = body.join("\n\n").trim();
+    if (!quote) return null;
+    const stars = Math.min(5, Math.max(1, Math.round(Number(info.get("stars")) || 5)));
+    return {
+      name: info.get("name") || "",
+      car: [info.get("car"), info.get("work")].filter(Boolean).join(", "),
+      stars,
+      featured: /^(yes|y|true)$/i.test(info.get("featured") || ""),
+      quote,
+    };
   }
 
-  function select(which) {
-    for (const [key, tab] of Object.entries(tabs)) tab.setAttribute("aria-selected", String(key === which));
-    list.setAttribute("aria-labelledby", tabs[which].id);
-    render(which);
-  }
-  tabs.upcoming.addEventListener("click", () => select("upcoming"));
-  tabs.past.addEventListener("click", () => select("past"));
-  select(upcoming.length || !past.length ? "upcoming" : "past");
+  listFolder(REVIEWS_DIR, "reviews.json", /\.txt$/i).then(async (files) => {
+    files.sort(byName);
+    const texts = await Promise.all(files.map((f) => fetchText(REVIEWS_DIR + encodeURIComponent(f))));
+    const reviews = texts.map((t) => t && parseReview(t)).filter(Boolean);
+    if (!reviews.length) { document.getElementById("reviews-empty").hidden = false; return; }
+
+    // The featured review leads; without one, the first file does
+    const lead = Math.max(0, reviews.findIndex((r) => r.featured));
+    reviews.unshift(...reviews.splice(lead, 1));
+
+    document.getElementById("review-grid").innerHTML = reviews.map((r, i) => `
+      <blockquote class="review${i === 0 ? " featured" : ""}">
+        ${r.quote.split(/\n\s*\n/).map((para) => `<p>${esc(para)}</p>`).join("")}
+        <footer>
+          <span class="stars" aria-label="${r.stars} out of 5">${"★".repeat(r.stars)}${"☆".repeat(5 - r.stars)}</span>
+          ${r.name ? `<cite>${esc(r.name)}</cite>` : ""}
+          ${r.car ? `<span class="car">${esc(r.car)}</span>` : ""}
+        </footer>
+      </blockquote>`).join("");
+
+    const average = reviews.reduce((sum, r) => sum + r.stars, 0) / reviews.length;
+    document.getElementById("rating-text").textContent =
+      `${average.toFixed(1)} average from ${reviews.length} review${reviews.length === 1 ? "" : "s"}`;
+    document.getElementById("rating").hidden = false;
+  });
 
   // ---------- Year / make / model pickers ----------
   // Models come from the free NHTSA vehicle database (vpic.nhtsa.dot.gov), filtered by year and make.
@@ -700,13 +741,19 @@
     },
   ];
 
+  // "750 stars: $500", read from the label so edited prices carry through
+  function packageText(radio) {
+    const label = radio.closest(".pkg");
+    return `${label.querySelector("strong").textContent.toLowerCase()}: ${label.querySelector(".pkg-price").textContent}`;
+  }
+
   // Star packages show once Starlight Headliner is ticked, with a running estimate
   function updatePackages() {
     packages.hidden = !starBox.checked;
     const pick = packageRadios.find((r) => r.checked);
     const others = serviceBoxes.filter((b) => b.checked && b !== starBox).map((b) => b.value);
     const parts = [];
-    if (starBox.checked && pick) parts.push(`Starlight Headliner, ${pick.value.replace(/ \(.*/, "")}: ${pick.value.match(/\$\d+/)[0]}`);
+    if (starBox.checked && pick) parts.push(`Starlight Headliner, ${packageText(pick)}`);
     if (others.length) parts.push(`${others.join(" and ")} ${others.length > 1 ? "are" : "is"} quoted per car`);
     estimate.hidden = !parts.length;
     estimate.textContent = parts.length ? `Estimate: ${parts.join(". ")}.` : "";
@@ -746,7 +793,7 @@
       Phone: phoneInput.value.trim(),
       Car: `${car.year} ${car.make} ${car.model}`,
       "Interested in": services.join(", "),
-      "Star package": starBox.checked && pick ? pick.value : "(not ordering a headliner)",
+      "Star package": starBox.checked && pick ? packageText(pick) : "(not ordering a headliner)",
       "Preferred date": date,
       Notes: form.elements.notes.value.trim() || "(none)",
     };

@@ -1,0 +1,86 @@
+# ============================================================
+#  DOJOGLOW WEBSITE TEXT
+#  To change any words on the site, edit the text AFTER the colon (:)
+#  and save (on GitHub: click the pencil icon, edit, then "Commit changes").
+#  The site updates about a minute later.
+#
+#  - Don't change the names BEFORE the colon. They tell the site where the text goes.
+#  - Lines starting with # are notes like this one. The site ignores them.
+#  - Delete the words after a colon (leave it blank) to keep the site's original text.
+# ============================================================
+
+
+# ---------- Top of the page ----------
+hero-tagline: Your car, after dark.
+hero-intro: Starlight Headliners, Under Glow and Ambient Interior lighting, wired clean and installed by hand in Tampa by 86ninja.
+hero-button-1: Book a Build
+hero-button-2: See Recent Builds
+
+
+# ---------- The 4 stats under the top section ----------
+stat-1-big: 15.7K
+stat-1-small: TikTok Followers
+stat-2-big: 1.7M
+stat-2-small: Likes on Install Videos
+stat-3-big: Tampa, FL
+stat-3-small: Local, Hands-On Installs
+stat-4-big: 1 Day
+stat-4-small: Quote by Text
+
+
+# ---------- What I Install ----------
+installs-title: What I Install
+
+starlight-title: Starlight Headliner
+starlight-text: Hundreds of fiber-optic strands hand-placed through the headliner, driven by an RGB light engine with twinkle and shooting-star modes. Phone or remote control.
+# Prices also show in the booking form's star packages
+price-500: $400
+price-750: $500
+price-1000: $600
+
+underglow-title: Under Glow
+underglow-text: Sealed, chasing-capable LED strips mounted to the underbody and wheel wells, with fused wiring and app or remote control.
+underglow-price: Priced per car — request a quote
+
+ambient-title: Ambient Interior
+ambient-text: Light lines tucked into the dash, doors and footwells that match your headliner or react to music. Factory-looking trim, no visible wires.
+ambient-price: Priced per car — request a quote
+
+
+# ---------- Recent Builds (gallery) ----------
+# Captions for real photos/videos go in images/gallery/captions.txt
+gallery-title: Recent Builds
+# These 4 only show until real photos are added to images/gallery
+gallery-placeholder-1: Placeholder text - Can choose what to put here
+gallery-placeholder-2: Placeholder text - Can choose what to put here
+gallery-placeholder-3: Placeholder text - Can choose what to put here
+gallery-placeholder-4: Placeholder text - Can choose what to put here
+
+
+# ---------- Reviews ----------
+# Each review is its own file in content/reviews (see the README there)
+reviews-title: What Customers Say
+
+
+# ---------- Meet the Ninja ----------
+ninja-title: Meet the Ninja
+ninja-text-1: I'm 86ninja. I started by lighting up my own '25 GR86, the white one with the blue dragon wrap, and now I do the same for cars all over Tampa.
+ninja-text-2: Every new kit gets unboxed with the katana, and every finished build ends with a happy client.
+ninja-followers: 15.7K
+ninja-likes: 1.7M
+ninja-discount: Use code NINJA for 10% off at @86squad
+
+
+# ---------- Book a Build ----------
+book-title: Book a Build
+book-intro: No more back-and-forth in the DMs. Send everything in one go and I'll text you a quote and open dates within a day.
+step-1-title: Send Your Request
+step-1-text: Your car, what you want and when. Takes about a minute.
+step-2-title: Get a Quote by Text
+step-2-text: I'll text you the price and the dates I have open.
+step-3-title: Drive Away Glowing
+step-3-text: Drop the car off on your date and pick it up lit.
+
+
+# ---------- Bottom of the page ----------
+footer-text: Based in Tampa, Florida. Serving the Tampa Bay area.

@@ -1,0 +1,6 @@
+Name: Customer Name
+Car: Car
+Work: Customization Done
+Stars: 5
+
+The ambient lines look factory. My passengers thought the car came like that.

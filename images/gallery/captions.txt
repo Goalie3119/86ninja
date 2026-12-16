@@ -1,0 +1,10 @@
+# ============================================================
+#  GALLERY CAPTIONS
+#  One line per photo or video: the file name, a colon, then the caption.
+#  Example:
+#    01-gr86-headliner.jpg: 2025 GR86 — 1,000-star headliner with shooting stars
+#
+#  Photos without a line here get a caption made from their file name.
+#  Lines starting with # are notes; the site ignores them.
+# ============================================================
+

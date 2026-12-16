@@ -33,7 +33,6 @@
       <a href="#gallery">Gallery</a>
       <a href="#reviews">Reviews</a>
       <a href="#ninja">The Ninja</a>
-      <a href="#meets">Meets</a>
       <a class="nav-cta" href="#book">Book a Build</a>
     </nav>
   </header>
@@ -44,11 +43,11 @@
       <canvas class="arena" aria-hidden="true"></canvas>
       <div class="hero-inner">
         <h1 class="hero-logo"><img src="images/brand/logo-white.png" width="1200" height="773" alt="Dojoglow"></h1>
-        <p class="tagline">Your car, after dark.</p>
-        <p class="lede">Starlight Headliners, Under Glow and Ambient Interior lighting, wired clean and installed by hand in Tampa by 86ninja.</p>
+        <p class="tagline" data-text="hero-tagline">Your car, after dark.</p>
+        <p class="lede" data-text="hero-intro">Starlight Headliners, Under Glow and Ambient Interior lighting, wired clean and installed by hand in Tampa by 86ninja.</p>
         <div class="hero-actions">
-          <a class="btn" href="#book">Book a Build</a>
-          <a class="btn btn-ghost" href="#gallery">See Recent Builds</a>
+          <a class="btn" href="#book" data-text="hero-button-1">Book a Build</a>
+          <a class="btn btn-ghost" href="#gallery" data-text="hero-button-2">See Recent Builds</a>
         </div>
       </div>
       <label class="motion-toggle">
@@ -61,42 +60,42 @@
     <!-- Credibility at a glance -->
     <section class="proof" aria-label="Why Dojoglow">
       <ul>
-        <li><strong>15.7K</strong>TikTok Followers</li>
-        <li><strong>1.7M</strong>Likes on Install Videos</li>
-        <li><strong>Tampa, FL</strong>Local, Hands-On Installs</li>
-        <li><strong>1 Day</strong>Quote by Text</li>
+        <li><strong data-text="stat-1-big">15.7K</strong><span data-text="stat-1-small">TikTok Followers</span></li>
+        <li><strong data-text="stat-2-big">1.7M</strong><span data-text="stat-2-small">Likes on Install Videos</span></li>
+        <li><strong data-text="stat-3-big">Tampa, FL</strong><span data-text="stat-3-small">Local, Hands-On Installs</span></li>
+        <li><strong data-text="stat-4-big">1 Day</strong><span data-text="stat-4-small">Quote by Text</span></li>
       </ul>
     </section>
 
     <section class="work" id="work" aria-labelledby="work-title">
-      <h2 id="work-title">What I Install</h2>
+      <h2 id="work-title" data-text="installs-title">What I Install</h2>
 
       <article class="service">
-        <h3>Starlight Headliner</h3>
-        <p>Hundreds of fiber-optic strands hand-placed through the headliner, driven by an RGB light engine with twinkle and shooting-star modes. Phone or remote control.</p>
+        <h3 data-text="starlight-title">Starlight Headliner</h3>
+        <p data-text="starlight-text">Hundreds of fiber-optic strands hand-placed through the headliner, driven by an RGB light engine with twinkle and shooting-star modes. Phone or remote control.</p>
         <dl class="tiers">
-          <div><dt>500 stars</dt><dd>$400</dd></div>
-          <div><dt>750 stars</dt><dd>$500</dd></div>
-          <div><dt>1,000 stars</dt><dd>$600</dd></div>
+          <div><dt>500 stars</dt><dd data-text="price-500">$400</dd></div>
+          <div><dt>750 stars</dt><dd data-text="price-750">$500</dd></div>
+          <div><dt>1,000 stars</dt><dd data-text="price-1000">$600</dd></div>
         </dl>
       </article>
 
       <article class="service">
-        <h3>Under Glow</h3>
-        <p>Sealed, chasing-capable LED strips mounted to the underbody and wheel wells, with fused wiring and app or remote control.</p>
-        <p class="quote"><a href="#book">Priced per car — request a quote</a></p>
+        <h3 data-text="underglow-title">Under Glow</h3>
+        <p data-text="underglow-text">Sealed, chasing-capable LED strips mounted to the underbody and wheel wells, with fused wiring and app or remote control.</p>
+        <p class="quote"><a href="#book" data-text="underglow-price">Priced per car — request a quote</a></p>
       </article>
 
       <article class="service">
-        <h3>Ambient Interior</h3>
-        <p>Light lines tucked into the dash, doors and footwells that match your headliner or react to music. Factory-looking trim, no visible wires.</p>
-        <p class="quote"><a href="#book">Priced per car — request a quote</a></p>
+        <h3 data-text="ambient-title">Ambient Interior</h3>
+        <p data-text="ambient-text">Light lines tucked into the dash, doors and footwells that match your headliner or react to music. Factory-looking trim, no visible wires.</p>
+        <p class="quote"><a href="#book" data-text="ambient-price">Priced per car — request a quote</a></p>
       </article>
     </section>
 
     <section class="gallery" id="gallery" aria-labelledby="gallery-title">
       <div class="section-head">
-        <h2 id="gallery-title">Recent Builds</h2>
+        <h2 id="gallery-title" data-text="gallery-title">Recent Builds</h2>
         <p>More install videos on <a href="https://www.tiktok.com/@86ninja_" rel="noopener">TikTok</a>.</p>
       </div>
       <!-- Filled from images/gallery/ by main.js. Drop photos in that folder to add them. -->
@@ -113,37 +112,22 @@
       <!-- Shown only until real photos are added -->
       <p class="swipe-hint" id="gallery-hint" aria-hidden="true">Swipe to see more builds</p>
       <div class="grid" id="gallery-placeholder">
-        <figure class="shot tall"><div class="ph ph-stars"></div><figcaption>Placeholder text - Can choose what to put here</figcaption></figure>
-        <figure class="shot"><div class="ph ph-under"></div><figcaption>Placeholder text - Can choose what to put here</figcaption></figure>
-        <figure class="shot"><div class="ph ph-amb"></div><figcaption>Placeholder text - Can choose what to put here</figcaption></figure>
-        <figure class="shot wide"><div class="ph ph-under alt"></div><figcaption>Placeholder text - Can choose what to put here</figcaption></figure>
+        <figure class="shot tall"><div class="ph ph-stars"></div><figcaption data-text="gallery-placeholder-1">Placeholder text - Can choose what to put here</figcaption></figure>
+        <figure class="shot"><div class="ph ph-under"></div><figcaption data-text="gallery-placeholder-2">Placeholder text - Can choose what to put here</figcaption></figure>
+        <figure class="shot"><div class="ph ph-amb"></div><figcaption data-text="gallery-placeholder-3">Placeholder text - Can choose what to put here</figcaption></figure>
+        <figure class="shot wide"><div class="ph ph-under alt"></div><figcaption data-text="gallery-placeholder-4">Placeholder text - Can choose what to put here</figcaption></figure>
       </div>
     </section>
 
     <section class="reviews" id="reviews" aria-labelledby="reviews-title">
       <div class="section-head">
-        <h2 id="reviews-title">What Customers Say</h2>
-        <p class="rating"><span class="stars" aria-hidden="true">★★★★★</span> 5.0 from 40+ installs</p>
+        <h2 id="reviews-title" data-text="reviews-title">What Customers Say</h2>
+        <p class="rating" id="rating" hidden><span class="stars" aria-hidden="true">★★★★★</span> <span id="rating-text"></span></p>
       </div>
       <p class="swipe-hint" aria-hidden="true">Swipe to read more</p>
-      <div class="review-grid">
-        <blockquote class="review featured">
-          <p>I sat in the back seat for ten minutes just looking up. The headliner looks better than the ones I've seen in Rolls-Royces on YouTube, and there's not a single loose strand.</p>
-          <footer><span class="stars" aria-label="5 out of 5">★★★★★</span><cite>Customer Name</cite><span class="car">Car, Customization Done</span></footer>
-        </blockquote>
-        <blockquote class="review">
-          <p>Clean install, no loose wires anywhere, and the colors pop at night. Exactly what I wanted.</p>
-          <footer><span class="stars" aria-label="5 out of 5">★★★★★</span><cite>Customer Name</cite><span class="car">Car, Customization Done</span></footer>
-        </blockquote>
-        <blockquote class="review">
-          <p>Booked a week before a meet and he made it happen. Got stopped by people all night.</p>
-          <footer><span class="stars" aria-label="5 out of 5">★★★★★</span><cite>Customer Name</cite><span class="car">Car, Customization Done</span></footer>
-        </blockquote>
-        <blockquote class="review">
-          <p>The ambient lines look factory. My passengers thought the car came like that.</p>
-          <footer><span class="stars" aria-label="5 out of 5">★★★★★</span><cite>Customer Name</cite><span class="car">Car, Customization Done</span></footer>
-        </blockquote>
-      </div>
+      <!-- Filled from content/reviews/ by main.js. Upload a review file there to add one. -->
+      <div class="review-grid" id="review-grid"></div>
+      <p class="reviews-empty" id="reviews-empty" hidden>Reviews are on the way. Check back soon.</p>
     </section>
 
     <section class="ninja" id="ninja" aria-labelledby="ninja-title">
@@ -152,38 +136,26 @@
              alt="86ninja in a white ninja outfit and straw hat, holding a katana in front of his white GR86 with a blue dragon wrap">
       </figure>
       <div class="ninja-copy">
-        <h2 id="ninja-title">Meet the Ninja</h2>
-        <p>I'm 86ninja. I started by lighting up my own '25 GR86, the white one with the blue dragon wrap, and now I do the same for cars all over Tampa.</p>
-        <p>Every new kit gets unboxed with the katana, and every finished build ends with a happy client.</p>
+        <h2 id="ninja-title" data-text="ninja-title">Meet the Ninja</h2>
+        <p data-text="ninja-text-1">I'm 86ninja. I started by lighting up my own '25 GR86, the white one with the blue dragon wrap, and now I do the same for cars all over Tampa.</p>
+        <p data-text="ninja-text-2">Every new kit gets unboxed with the katana, and every finished build ends with a happy client.</p>
         <ul class="ninja-stats">
-          <li><strong>15.7K</strong>followers</li>
-          <li><strong>1.7M</strong>likes</li>
+          <li><strong data-text="ninja-followers">15.7K</strong>followers</li>
+          <li><strong data-text="ninja-likes">1.7M</strong>likes</li>
         </ul>
-        <p class="code-callout">Use code <strong>NINJA</strong> for 10% off at @86squad</p>
+        <p class="code-callout" data-text="ninja-discount">Use code NINJA for 10% off at @86squad</p>
         <div><a class="btn btn-ghost" href="https://www.tiktok.com/@86ninja_" rel="noopener">Watch on TikTok</a></div>
       </div>
     </section>
 
-    <section class="meets" id="meets" aria-labelledby="meets-title">
-      <div class="section-head">
-        <h2 id="meets-title">Car Meets</h2>
-        <p>Where I'll be, and what went down last time. Come say hi.</p>
-      </div>
-      <div class="meet-tabs" role="tablist" aria-label="Meets">
-        <button role="tab" id="tab-upcoming" aria-selected="true" aria-controls="meet-list">Upcoming</button>
-        <button role="tab" id="tab-past" aria-selected="false" aria-controls="meet-list">Past Recaps</button>
-      </div>
-      <ol class="meet-list" id="meet-list" role="tabpanel" aria-labelledby="tab-upcoming"></ol>
-    </section>
-
     <section class="book" id="book" aria-labelledby="book-title">
       <div class="book-copy">
-        <h2 id="book-title">Book a Build</h2>
-        <p>No more back-and-forth in the DMs. Send everything in one go and I'll text you a quote and open dates within a day.</p>
+        <h2 id="book-title" data-text="book-title">Book a Build</h2>
+        <p data-text="book-intro">No more back-and-forth in the DMs. Send everything in one go and I'll text you a quote and open dates within a day.</p>
         <ol class="steps">
-          <li><strong>Send Your Request</strong>Your car, what you want and when. Takes about a minute.</li>
-          <li><strong>Get a Quote by Text</strong>I'll text you the price and the dates I have open.</li>
-          <li><strong>Drive Away Glowing</strong>Drop the car off on your date and pick it up lit.</li>
+          <li><strong data-text="step-1-title">Send Your Request</strong><span data-text="step-1-text">Your car, what you want and when. Takes about a minute.</span></li>
+          <li><strong data-text="step-2-title">Get a Quote by Text</strong><span data-text="step-2-text">I'll text you the price and the dates I have open.</span></li>
+          <li><strong data-text="step-3-title">Drive Away Glowing</strong><span data-text="step-3-text">Drop the car off on your date and pick it up lit.</span></li>
         </ol>
         <p class="contact-line">Or message me on TikTok <a href="https://www.tiktok.com/@86ninja_" rel="noopener">@86ninja_</a></p>
       </div>
@@ -228,9 +200,9 @@
           <label class="check"><input type="checkbox" name="service" value="Starlight Headliner" id="svc-starlight"> Starlight Headliner</label>
           <div class="star-packages" id="star-packages" role="radiogroup" aria-labelledby="pkg-label" aria-describedby="err-package" hidden>
             <p class="pkg-label" id="pkg-label">Pick a Star Package</p>
-            <label class="pkg"><input type="radio" name="package" value="500 stars ($400)"><span><strong>500 Stars</strong>$400</span></label>
-            <label class="pkg"><input type="radio" name="package" value="750 stars ($500)"><span><strong>750 Stars</strong>$500</span></label>
-            <label class="pkg"><input type="radio" name="package" value="1,000 stars ($600)"><span><strong>1,000 Stars</strong>$600</span></label>
+            <label class="pkg"><input type="radio" name="package" value="500"><span><strong>500 Stars</strong><span class="pkg-price" data-text="price-500">$400</span></span></label>
+            <label class="pkg"><input type="radio" name="package" value="750"><span><strong>750 Stars</strong><span class="pkg-price" data-text="price-750">$500</span></span></label>
+            <label class="pkg"><input type="radio" name="package" value="1000"><span><strong>1,000 Stars</strong><span class="pkg-price" data-text="price-1000">$600</span></span></label>
             <span class="field-error" id="err-package"></span>
           </div>
           <label class="check"><input type="checkbox" name="service" value="Under Glow"> Under Glow</label>
@@ -262,10 +234,9 @@
 
   <footer class="foot">
     <p>Dojoglow. Lighting installs by appointment. <a href="https://www.tiktok.com/@86ninja_" rel="noopener">TikTok @86ninja_</a></p>
-    <p>Based in Tampa, Florida. Serving the Tampa Bay area.</p>
+    <p data-text="footer-text">Based in Tampa, Florida. Serving the Tampa Bay area.</p>
   </footer>
 
-  <script src="meets.js?v=dev"></script>
   <script src="main.js?v=dev"></script>
 </body>
 </html>
