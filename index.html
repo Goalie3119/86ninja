@@ -14,6 +14,9 @@
   <meta property="og:image" content="https://goalie3119.github.io/86ninja/images/brand/og-image.jpg">
   <meta property="og:type" content="website">
   <meta name="twitter:card" content="summary_large_image">
+  <!-- Text, gallery and reviews come from Sanity (see main.js) -->
+  <link rel="preconnect" href="https://07jssx53.apicdn.sanity.io" crossorigin>
+  <link rel="preconnect" href="https://cdn.sanity.io">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
@@ -98,7 +101,7 @@
         <h2 id="gallery-title" data-text="gallery-title">Recent Builds</h2>
         <p>More install videos on <a href="https://www.tiktok.com/@86ninja_" rel="noopener">TikTok</a>.</p>
       </div>
-      <!-- Filled from images/gallery/ by main.js. Drop photos in that folder to add them. -->
+      <!-- Filled from the Gallery list in Sanity by main.js -->
       <div class="carousel" id="carousel" hidden role="region" aria-roledescription="carousel" aria-label="Build photos">
         <div class="carousel-track" id="carousel-track" tabindex="0"></div>
         <button class="carousel-btn prev" id="carousel-prev" type="button" aria-label="Previous photo">
@@ -109,7 +112,7 @@
         </button>
         <p class="carousel-count" id="carousel-count" aria-live="polite"></p>
       </div>
-      <!-- Shown only until real photos are added -->
+      <!-- Shown only until photos are added in Sanity -->
       <p class="swipe-hint" id="gallery-hint" aria-hidden="true">Swipe to see more builds</p>
       <div class="grid" id="gallery-placeholder">
         <figure class="shot tall"><div class="ph ph-stars"></div><figcaption data-text="gallery-placeholder-1">Placeholder text - Can choose what to put here</figcaption></figure>
@@ -125,7 +128,7 @@
         <p class="rating" id="rating" hidden><span class="stars" aria-hidden="true">★★★★★</span> <span id="rating-text"></span></p>
       </div>
       <p class="swipe-hint" aria-hidden="true">Swipe to read more</p>
-      <!-- Filled from content/reviews/ by main.js. Upload a review file there to add one. -->
+      <!-- Filled from the Reviews list in Sanity by main.js -->
       <div class="review-grid" id="review-grid"></div>
       <p class="reviews-empty" id="reviews-empty" hidden>Reviews are on the way. Check back soon.</p>
     </section>

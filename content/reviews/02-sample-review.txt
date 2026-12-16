@@ -1,6 +1,0 @@
-Name: Customer Name
-Car: Car
-Work: Customization Done
-Stars: 5
-
-Clean install, no loose wires anywhere, and the colors pop at night. Exactly what I wanted.

@@ -1,0 +1,21 @@
+{
+  "name": "dojoglow-studio",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Sanity Studio for editing the Dojoglow website",
+  "type": "module",
+  "scripts": {
+    "dev": "sanity dev",
+    "build": "sanity build",
+    "deploy": "sanity deploy"
+  },
+  "dependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "sanity": "^7.1.0",
+    "styled-components": "^6.7.0"
+  },
+  "engines": {
+    "node": ">=22.21"
+  }
+}

@@ -1,6 +1,5 @@
 # Publishes the site to GitHub Pages on every push to main.
-# It also writes the lists of gallery files and review files the page reads, so adding a
-# photo to images/gallery/ or a review to content/reviews/ is all it takes to put it on the site.
+# Site text, gallery and reviews live in Sanity, so editing them needs no publish.
 name: Deploy site
 
 on:
@@ -22,13 +21,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-
-      # The page reads these lists to know which gallery files and reviews exist
-      - name: List gallery files and reviews
-        run: |
-          (cd images/gallery && ls -1 | grep -iE '\.(jpe?g|png|webp|gif|avif|mp4|webm|mov|m4v)$' | jq -R . | jq -s . > gallery.json) || echo "[]" > images/gallery/gallery.json
-          (cd content/reviews && ls -1 | grep -iE '\.txt$' | jq -R . | jq -s . > reviews.json) || echo "[]" > content/reviews/reviews.json
-          cat images/gallery/gallery.json content/reviews/reviews.json
 
       # Tag the stylesheet and scripts with this commit so browsers never mix
       # a saved copy of the old page with new styles (or the reverse)
