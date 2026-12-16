@@ -1,0 +1,11 @@
+// Cloudflare Workers settings: serves the website's files as a static site.
+// Cloudflare deploys this automatically on every push to main.
+{
+  "name": "dojoglow",
+  "compatibility_date": "2026-12-10",
+  "observability": { "enabled": true },
+  "assets": {
+    // Only the public/ folder goes online; studio/ and the rest of the repo stay private
+    "directory": "./public"
+  }
+}
