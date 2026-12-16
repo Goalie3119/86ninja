@@ -8,3 +8,4 @@
 #  Lines starting with # are notes; the site ignores them.
 # ============================================================
 
+red-example-stamp.webp: This is a Test Upload
