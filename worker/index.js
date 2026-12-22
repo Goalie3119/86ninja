@@ -26,7 +26,12 @@ async function notify(request, env, url) {
   const origin = request.headers.get("origin");
   if (!origin || new URL(origin).host !== url.host) return json({ ok: false, error: "Wrong origin" }, 403);
 
-  if (!env.NTFY_TOPIC) return json({ ok: false, error: "Alerts aren't set up yet" }, 503);
+  // Tolerate stray spaces or quotes pasted into the dashboard along with the topic
+  const topic = String(env.NTFY_TOPIC || "").trim().replace(/^["']|["']$/g, "");
+  if (!topic) return json({ ok: false, error: "Alerts aren't set up yet" }, 503);
+  if (!/^[A-Za-z0-9_-]{1,64}$/.test(topic)) {
+    return json({ ok: false, error: "NTFY_TOPIC has characters ntfy doesn't allow (letters, numbers, - and _ only)" }, 500);
+  }
 
   const raw = await request.text();
   if (raw.length > MAX_BODY) return json({ ok: false, error: "Too large" }, 413);
@@ -58,7 +63,7 @@ async function notify(request, env, url) {
     method: "POST",
     headers: { "content-type": "application/json" },
     body: JSON.stringify({
-      topic: env.NTFY_TOPIC,
+      topic,
       title: `New booking: ${name}`,
       message: lines.join("\n"),
       tags: ["car", "sparkles"],
@@ -70,5 +75,8 @@ async function notify(request, env, url) {
       ],
     }),
   });
-  return json({ ok: res.ok }, res.ok ? 200 : 502);
+  if (res.ok) return json({ ok: true });
+  // Pass ntfy's reason along (it never includes the topic) so problems are easy to diagnose
+  const reason = await res.json().then((d) => d.error).catch(() => "");
+  return json({ ok: false, error: `ntfy refused the alert (${res.status})${reason ? `: ${reason}` : ""}` }, 502);
 }
