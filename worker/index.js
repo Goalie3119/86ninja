@@ -174,6 +174,7 @@ async function sendAlert(bk, env) {
   });
   if (!res.ok) {
     const reason = await res.json().then((d) => d.error).catch(() => "");
-    throw new Error(`ntfy refused the alert (${res.status})${reason ? `: ${reason}` : ""}`);
+    // Says whether an account token was sent (never the token itself), to tell quota problems apart
+    throw new Error(`ntfy refused the alert (${res.status}, ${token ? "with" : "without"} account token)${reason ? `: ${reason}` : ""}`);
   }
 }
