@@ -36,7 +36,7 @@
       <a href="#gallery">Gallery</a>
       <a href="#reviews">Reviews</a>
       <a href="#ninja">The Ninja</a>
-      <a class="nav-cta" href="#book">Book a Build</a>
+      <a class="nav-cta" href="book.html">Book a Build</a>
     </nav>
   </header>
 
@@ -49,7 +49,7 @@
         <p class="tagline" data-text="hero-tagline">Your car, after dark.</p>
         <p class="lede" data-text="hero-intro">Starlight Headliners, Under Glow and Ambient Interior lighting, wired clean and installed by hand in Tampa by 86ninja.</p>
         <div class="hero-actions">
-          <a class="btn" href="#book" data-text="hero-button-1">Book a Build</a>
+          <a class="btn" href="book.html" data-text="hero-button-1">Book a Build</a>
           <a class="btn btn-ghost" href="#gallery" data-text="hero-button-2">See Recent Builds</a>
         </div>
       </div>
@@ -81,18 +81,19 @@
           <div><dt>750 stars</dt><dd data-text="price-750">$500</dd></div>
           <div><dt>1,000 stars</dt><dd data-text="price-1000">$600</dd></div>
         </dl>
+        <p class="quote starlight-book"><a href="book.html?service=starlight">Book a Starlight Headliner</a></p>
       </article>
 
       <article class="service">
         <h3 data-text="underglow-title">Under Glow</h3>
         <p data-text="underglow-text">Sealed, chasing-capable LED strips mounted to the underbody and wheel wells, with fused wiring and app or remote control.</p>
-        <p class="quote"><a href="#book" data-text="underglow-price">Priced per car — request a quote</a></p>
+        <p class="quote"><a href="book.html?service=underglow" data-text="underglow-price">Priced per car — request a quote</a></p>
       </article>
 
       <article class="service">
         <h3 data-text="ambient-title">Ambient Interior</h3>
         <p data-text="ambient-text">Light lines tucked into the dash, doors and footwells that match your headliner or react to music. Factory-looking trim, no visible wires.</p>
-        <p class="quote"><a href="#book" data-text="ambient-price">Priced per car — request a quote</a></p>
+        <p class="quote"><a href="book.html?service=ambient" data-text="ambient-price">Priced per car — request a quote</a></p>
       </article>
     </section>
 
@@ -160,70 +161,17 @@
           <li><strong data-text="step-2-title">Get a Quote by Text</strong><span data-text="step-2-text">I'll text you the price and the dates I have open.</span></li>
           <li><strong data-text="step-3-title">Drive Away Glowing</strong><span data-text="step-3-text">Drop the car off on your date and pick it up lit.</span></li>
         </ol>
-        <p class="contact-line">Or message me on TikTok <a href="https://www.tiktok.com/@86ninja_" rel="noopener">@86ninja_</a></p>
+        <p class="contact-line">Questions first? Message me on TikTok <a href="https://www.tiktok.com/@86ninja_" rel="noopener">@86ninja_</a></p>
       </div>
-      <form class="book-form" id="book-form" novalidate>
-        <label>Your Name
-          <input name="name" id="f-name" autocomplete="name" required aria-describedby="err-name">
-          <span class="field-error" id="err-name"></span>
-        </label>
-        <label>Phone Number
-          <input name="phone" id="f-phone" type="tel" autocomplete="tel" inputmode="tel" required aria-describedby="err-phone" placeholder="(813) 555-0123">
-          <span class="field-error" id="err-phone"></span>
-        </label>
-        <fieldset class="vehicle">
-          <legend>Your Car</legend>
-          <div class="vehicle-row">
-            <label>Year
-              <select name="year" id="car-year" required>
-                <option value="">Select Year</option>
-              </select>
-            </label>
-            <label>Make
-              <select name="make" id="car-make" required disabled>
-                <option value="">Select Year First</option>
-              </select>
-            </label>
-            <label>Model
-              <select name="model" id="car-model" required disabled>
-                <option value="">Select Make First</option>
-              </select>
-            </label>
-          </div>
-          <label class="other-field" id="make-other-wrap" hidden>Type the Make
-            <input name="make_other" id="car-make-other">
-          </label>
-          <label class="other-field" id="model-other-wrap" hidden>Type the Model
-            <input name="model_other" id="car-model-other">
-          </label>
-          <span class="field-error" id="err-car"></span>
-        </fieldset>
-        <fieldset class="services" aria-describedby="err-services">
-          <legend>What Are You Interested In?</legend>
-          <label class="check"><input type="checkbox" name="service" value="Starlight Headliner" id="svc-starlight"> Starlight Headliner</label>
-          <div class="star-packages" id="star-packages" role="radiogroup" aria-labelledby="pkg-label" aria-describedby="err-package" hidden>
-            <p class="pkg-label" id="pkg-label">Pick a Star Package</p>
-            <label class="pkg"><input type="radio" name="package" value="500"><span><strong>500 Stars</strong><span class="pkg-price" data-text="price-500">$400</span></span></label>
-            <label class="pkg"><input type="radio" name="package" value="750"><span><strong>750 Stars</strong><span class="pkg-price" data-text="price-750">$500</span></span></label>
-            <label class="pkg"><input type="radio" name="package" value="1000"><span><strong>1,000 Stars</strong><span class="pkg-price" data-text="price-1000">$600</span></span></label>
-            <span class="field-error" id="err-package"></span>
-          </div>
-          <label class="check"><input type="checkbox" name="service" value="Under Glow"> Under Glow</label>
-          <label class="check"><input type="checkbox" name="service" value="Ambient Interior"> Ambient Interior</label>
-          <span class="field-error" id="err-services"></span>
-        </fieldset>
-        <label><span>Preferred Date <span class="optional">(Optional)</span></span>
-          <input type="date" name="date" id="f-date">
-        </label>
-        <p class="estimate" id="estimate" hidden></p>
-        <label>Anything Else?
-          <textarea name="notes" rows="4" placeholder="Colors, inspiration, deadline for a meet…"></textarea>
-        </label>
-        <!-- Spam trap: hidden from people, bots fill it in -->
-        <input type="text" name="_honey" class="honey" tabindex="-1" autocomplete="off" aria-hidden="true">
-        <button class="btn" type="submit">Send Request</button>
-        <p class="form-status" id="form-status" role="status"></p>
-      </form>
+      <div class="book-cta">
+        <p class="cta-lead">Takes about a minute. No account, no back-and-forth.</p>
+        <a class="btn btn-big" href="book.html">Start Your Booking</a>
+        <ul class="cta-points">
+          <li>See your Starlight price before you send</li>
+          <li>Pick a day and time that works for you</li>
+          <li>Get your quote by text within a day</li>
+        </ul>
+      </div>
     </section>
   </main>
 
@@ -233,13 +181,14 @@
   </button>
 
   <!-- Phones: a booking button that stays in reach while scrolling -->
-  <a class="sticky-book" id="sticky-book" href="#book">Book a Build</a>
+  <a class="sticky-book" id="sticky-book" href="book.html">Book a Build</a>
 
   <footer class="foot">
     <p>Dojoglow. Lighting installs by appointment. <a href="https://www.tiktok.com/@86ninja_" rel="noopener">TikTok @86ninja_</a></p>
     <p data-text="footer-text">Based in Tampa, Florida. Serving the Tampa Bay area.</p>
   </footer>
 
+  <script src="content.js?v=dev"></script>
   <script src="main.js?v=dev"></script>
 </body>
 </html>

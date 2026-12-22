@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Book a Build | Dojoglow</title>
+  <meta name="description" content="Book a Starlight Headliner, Under Glow or Ambient Interior install with Dojoglow in Tampa. Takes about a minute.">
+  <meta name="theme-color" content="#000000">
+  <link rel="icon" href="images/brand/favicon.png" type="image/png">
+  <link rel="apple-touch-icon" href="images/brand/apple-touch-icon.png">
+  <meta property="og:title" content="Book a Build | Dojoglow">
+  <meta property="og:description" content="Pick your lighting, your car and a date. You'll get a quote by text within a day.">
+  <meta property="og:image" content="https://dojoglow.dauriagoalie31.workers.dev/images/brand/og-image.jpg">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preconnect" href="https://07jssx53.apicdn.sanity.io" crossorigin>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=dev">
+</head>
+<body class="book-page">
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="topbar scrolled">
+    <a class="brand" href="./" aria-label="Dojoglow home"><img src="images/brand/logo-white.png" width="1200" height="773" alt=""></a>
+    <a class="back-link" href="./">Back to Site</a>
+  </header>
+
+  <main id="main" class="wizard">
+    <div class="wizard-head" id="wizard-head">
+      <h1>Book a Build</h1>
+      <p class="wizard-sub">About a minute. I'll text you a quote and open dates within a day.</p>
+
+      <!-- Progress: a real sequence, so it's numbered -->
+      <ol class="progress" id="progress" aria-label="Booking steps">
+        <li data-step="1"><span>What</span></li>
+        <li data-step="2"><span>Car</span></li>
+        <li data-step="3"><span>When</span></li>
+        <li data-step="4"><span>You</span></li>
+        <li data-step="5"><span>Send</span></li>
+      </ol>
+    </div>
+
+    <form class="book-form wizard-form" id="book-form" novalidate>
+      <!-- Step 1: what they want -->
+      <section class="step" data-step="1" aria-labelledby="s1-title">
+        <h2 id="s1-title" tabindex="-1">What Do You Want Done?</h2>
+        <p class="step-hint">Pick one or more.</p>
+        <div class="svc-cards" role="group" aria-labelledby="s1-title" aria-describedby="err-services">
+          <label class="svc-card">
+            <input type="checkbox" name="service" value="Starlight Headliner" id="svc-starlight">
+            <span class="svc-body">
+              <strong data-text="starlight-title">Starlight Headliner</strong>
+              <span class="svc-price">From <span data-text="price-500">$400</span></span>
+              <span class="svc-desc">Fiber-optic stars in your headliner, with twinkle and shooting-star modes.</span>
+            </span>
+          </label>
+          <label class="svc-card">
+            <input type="checkbox" name="service" value="Under Glow" id="svc-underglow">
+            <span class="svc-body">
+              <strong data-text="underglow-title">Under Glow</strong>
+              <span class="svc-price">Quoted per car</span>
+              <span class="svc-desc">Sealed LED strips under the body and in the wheel wells.</span>
+            </span>
+          </label>
+          <label class="svc-card">
+            <input type="checkbox" name="service" value="Ambient Interior" id="svc-ambient">
+            <span class="svc-body">
+              <strong data-text="ambient-title">Ambient Interior</strong>
+              <span class="svc-price">Quoted per car</span>
+              <span class="svc-desc">Light lines in the dash, doors and footwells.</span>
+            </span>
+          </label>
+        </div>
+        <span class="field-error" id="err-services"></span>
+
+        <div class="star-packages" id="star-packages" role="radiogroup" aria-labelledby="pkg-label" aria-describedby="err-package" hidden>
+          <p class="pkg-label" id="pkg-label">How Many Stars?</p>
+          <label class="pkg"><input type="radio" name="package" value="500"><span><strong>500 Stars</strong><span class="pkg-price" data-text="price-500">$400</span></span></label>
+          <label class="pkg"><input type="radio" name="package" value="750"><span><strong>750 Stars</strong><span class="pkg-price" data-text="price-750">$500</span></span></label>
+          <label class="pkg"><input type="radio" name="package" value="1000"><span><strong>1,000 Stars</strong><span class="pkg-price" data-text="price-1000">$600</span></span></label>
+          <span class="field-error" id="err-package"></span>
+        </div>
+      </section>
+
+      <!-- Step 2: the car -->
+      <section class="step" data-step="2" aria-labelledby="s2-title" hidden>
+        <h2 id="s2-title" tabindex="-1">What Are You Driving?</h2>
+        <p class="step-hint">So I can check fit and bring the right parts.</p>
+        <fieldset class="vehicle">
+          <legend class="visually-hidden">Your Car</legend>
+          <div class="vehicle-row">
+            <label>Year
+              <select name="year" id="car-year" required>
+                <option value="">Select Year</option>
+              </select>
+            </label>
+            <label>Make
+              <select name="make" id="car-make" required disabled>
+                <option value="">Select Year First</option>
+              </select>
+            </label>
+            <label>Model
+              <select name="model" id="car-model" required disabled>
+                <option value="">Select Make First</option>
+              </select>
+            </label>
+          </div>
+          <label class="other-field" id="make-other-wrap" hidden>Type the Make
+            <input name="make_other" id="car-make-other">
+          </label>
+          <label class="other-field" id="model-other-wrap" hidden>Type the Model
+            <input name="model_other" id="car-model-other">
+          </label>
+          <span class="field-error" id="err-car"></span>
+        </fieldset>
+      </section>
+
+      <!-- Step 3: timing -->
+      <section class="step" data-step="3" aria-labelledby="s3-title" hidden>
+        <h2 id="s3-title" tabindex="-1">When Works for You?</h2>
+        <p class="step-hint">I'll confirm the exact day and time by text.</p>
+        <label><span>Preferred Date <span class="optional">(Optional)</span></span>
+          <input type="date" name="date" id="f-date">
+          <span class="field-note">Leave it blank if you're flexible.</span>
+        </label>
+        <fieldset class="chips" aria-describedby="err-time">
+          <legend>Best Time of Day</legend>
+          <label class="chip"><input type="radio" name="time" value="Morning"><span>Morning</span></label>
+          <label class="chip"><input type="radio" name="time" value="Afternoon"><span>Afternoon</span></label>
+          <label class="chip"><input type="radio" name="time" value="Evening"><span>Evening</span></label>
+          <label class="chip"><input type="radio" name="time" value="Any Time" checked><span>Any Time</span></label>
+        </fieldset>
+      </section>
+
+      <!-- Step 4: contact -->
+      <section class="step" data-step="4" aria-labelledby="s4-title" hidden>
+        <h2 id="s4-title" tabindex="-1">How Do I Reach You?</h2>
+        <p class="step-hint">Your number is only used for this booking.</p>
+        <label>Your Name
+          <input name="name" id="f-name" autocomplete="name" required aria-describedby="err-name">
+          <span class="field-error" id="err-name"></span>
+        </label>
+        <label>Phone Number
+          <input name="phone" id="f-phone" type="tel" autocomplete="tel" inputmode="tel" required aria-describedby="err-phone" placeholder="(813) 555-0123">
+          <span class="field-error" id="err-phone"></span>
+        </label>
+        <fieldset class="chips">
+          <legend>Text or Call?</legend>
+          <label class="chip"><input type="radio" name="reach" value="Text" checked><span>Text Me</span></label>
+          <label class="chip"><input type="radio" name="reach" value="Call"><span>Call Me</span></label>
+        </fieldset>
+        <label>Anything Else? <span class="optional">(Optional)</span>
+          <textarea name="notes" rows="3" placeholder="Colors, inspiration, a deadline for a meet…"></textarea>
+        </label>
+      </section>
+
+      <!-- Step 5: review and send -->
+      <section class="step" data-step="5" aria-labelledby="s5-title" hidden>
+        <h2 id="s5-title" tabindex="-1">Look Good?</h2>
+        <p class="step-hint">Check your request, then send it.</p>
+        <dl class="summary" id="summary"></dl>
+        <p class="estimate" id="estimate" hidden></p>
+        <!-- Spam trap: hidden from people, bots fill it in -->
+        <input type="text" name="_honey" class="honey" tabindex="-1" autocomplete="off" aria-hidden="true">
+      </section>
+
+      <div class="wizard-nav">
+        <button class="btn btn-ghost" type="button" id="btn-back">Back</button>
+        <button class="btn" type="button" id="btn-next">Next</button>
+        <button class="btn" type="submit" id="btn-send" hidden>Send Request</button>
+      </div>
+      <p class="form-status" id="form-status" role="status"></p>
+    </form>
+
+    <!-- Shown after a successful send -->
+    <section class="done" id="done" hidden aria-labelledby="done-title">
+      <div class="done-mark" aria-hidden="true"></div>
+      <h2 id="done-title" tabindex="-1">Request Sent!</h2>
+      <p id="done-text">I'll text you a quote and open dates within a day.</p>
+      <p class="done-ref" id="done-ref"></p>
+      <a class="btn btn-ghost" href="./">Back to Dojoglow</a>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p>Dojoglow. Lighting installs by appointment. <a href="https://www.tiktok.com/@86ninja_" rel="noopener">TikTok @86ninja_</a></p>
+    <p data-text="footer-text">Based in Tampa, Florida. Serving the Tampa Bay area.</p>
+  </footer>
+
+  <script src="content.js?v=dev"></script>
+  <script src="book.js?v=dev"></script>
+</body>
+</html>
