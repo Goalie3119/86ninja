@@ -420,7 +420,21 @@ h3 { font-size: 1.15rem; }
 }
 .shop-sub { color: var(--muted); margin: 10px 0 6px; }
 .shop-alt { margin: 0; color: var(--muted); }
-.shop-alt a, .kit-install a, .kit-details { color: var(--glow-hi); }
+.shop-alt a, .kit-install a { color: var(--glow-hi); }
+.kit-details {
+  background: none; border: 0; padding: 6px 2px; cursor: pointer; color: var(--glow-hi);
+  font: 600 1rem var(--body); text-decoration: underline; text-underline-offset: 4px;
+}
+/* Details: full description and every photo, below the kit */
+.kit-more { grid-column: 1 / -1; display: grid; gap: 24px; padding-top: 24px; border-top: 1px solid var(--line); scroll-margin-top: 60px; }
+.kit-more[hidden] { display: none; }
+.kit-description { max-width: 46rem; color: #c3cbdb; }
+.kit-description p { margin: 0 0 12px; }
+.kit-description strong { color: #fff; }
+.kit-description h3 { margin: 18px 0 8px; font-size: 1.1rem; color: #fff; }
+.kit-description ul { margin: 0 0 12px; padding-left: 20px; }
+.kit-photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+.kit-photos img { width: 100%; border-radius: 12px; background: #000; }
 .shop-head { margin-left: auto; margin-right: auto; text-align: center; }
 /* Kit tiles: two on top, the third centered below */
 .kits { display: flex; flex-wrap: wrap; justify-content: center; gap: 18px; max-width: 620px; margin: 0 auto; }

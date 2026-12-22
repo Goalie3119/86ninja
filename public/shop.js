@@ -31,13 +31,44 @@
     return end > 30 ? cut.slice(0, end + 1) : `${cut.slice(0, cut.lastIndexOf(" "))}…`;
   }
 
+  // The full product description, rebuilt from text so only paragraphs, lists and bold/italic come
+  // through: no links, styles, scripts or embeds from the store's page code.
+  function descriptionHtml(bodyHtml) {
+    const doc = new DOMParser().parseFromString(bodyHtml || "", "text/html");
+    const INLINE = { STRONG: "strong", B: "strong", EM: "em", I: "em" };
+    const inline = (node) => [...node.childNodes].map((n) => {
+      if (n.nodeType === Node.TEXT_NODE) return esc(n.textContent);
+      if (n.nodeName === "BR") return "<br>";
+      const tag = INLINE[n.nodeName];
+      const inner = inline(n);
+      return tag && inner.trim() ? `<${tag}>${inner}</${tag}>` : inner;
+    }).join("");
+    const blocks = [];
+    const walk = (node) => {
+      for (const n of node.children) {
+        if (/^(P|H[1-6])$/.test(n.nodeName)) {
+          const html = inline(n).trim();
+          if (html) blocks.push(n.nodeName === "P" ? `<p>${html}</p>` : `<h3>${html}</h3>`);
+        } else if (n.nodeName === "UL" || n.nodeName === "OL") {
+          const items = [...n.querySelectorAll(":scope > li")].map((li) => inline(li).trim()).filter(Boolean);
+          if (items.length) blocks.push(`<ul>${items.map((i) => `<li>${i}</li>`).join("")}</ul>`);
+        } else {
+          walk(n);
+        }
+      }
+    };
+    walk(doc.body);
+    // Text sitting outside any paragraph
+    if (!blocks.length && doc.body.textContent.trim()) blocks.push(`<p>${esc(doc.body.textContent.trim())}</p>`);
+    return blocks.join("");
+  }
+
   const products = fetch(`${SHOP_URL}/products.json?limit=50`)
     .then((res) => (res.ok ? res.json() : Promise.reject(res.status)))
     .then((data) => (data.products || []).filter((p) => p.variants.some((v) => v.available)))
     .catch((err) => { console.warn("Couldn't load the shop:", err); return []; });
 
   const cheapest = (p) => p.variants.filter((v) => v.available).sort((a, b) => a.price - b.price)[0];
-  const productUrl = (p) => `${SHOP_URL}/products/${p.handle}`;
   const buyUrl = (variant) => `${SHOP_URL}/cart/${variant.id}:1`;
 
   function priceHtml(price, compare, prefix = "") {
@@ -90,10 +121,15 @@
         </fieldset>` : ""}
         <div class="kit-actions">
           <a class="btn kit-buy" href="${esc(buyUrl(v))}">Buy Now</a>
-          <a class="kit-details" href="${esc(productUrl(p))}">Details &amp; Reviews</a>
+          <button type="button" class="kit-details" aria-expanded="false" aria-controls="kit-more">Details</button>
         </div>
         ${service ? `<p class="kit-install">Rather have it installed? <a href="book.html?service=${service}">Book an install</a></p>` : ""}
       </div>
+      <section class="kit-more" id="kit-more" aria-label="${esc(p.title)} details" hidden>
+        <div class="kit-description">${descriptionHtml(p.body_html)}</div>
+        ${p.images.length ? `<div class="kit-photos">${p.images.map((im) => `
+          <img src="${esc(sized(im.src, 1200))}" alt="${esc(im.alt || p.title)}" loading="lazy">`).join("")}</div>` : ""}
+      </section>
     </article>`;
   }
 
@@ -146,6 +182,19 @@
       if (!radio) return;
       dialog.querySelector(".kit-price-line").innerHTML = priceHtml(radio.dataset.price, radio.dataset.compare);
       dialog.querySelector(".kit-buy").href = `${SHOP_URL}/cart/${radio.value}:1`;
+    });
+    // Details opens the full description and every photo below, inside the pop-up
+    dialog.addEventListener("click", (e) => {
+      const btn = e.target.closest(".kit-details");
+      if (!btn) return;
+      const more = dialog.querySelector(".kit-more");
+      const open = more.hidden;
+      more.hidden = !open;
+      // The full description repeats the short summary, so show one or the other
+      dialog.querySelector(".kit-summary").hidden = open;
+      btn.setAttribute("aria-expanded", String(open));
+      btn.textContent = open ? "Hide Details" : "Details";
+      if (open) more.scrollIntoView({ block: "start", behavior: "instant" });
     });
     // Photo thumbnails swap the main photo
     dialog.addEventListener("click", (e) => {
