@@ -4,6 +4,10 @@
 // booking page after a request goes out: it pushes a phone alert to the owner through ntfy
 // (https://ntfy.sh). The ntfy topic works like a password, so it lives in the NTFY_TOPIC secret
 // (Cloudflare dashboard > dojoglow > Settings > Variables and Secrets), never in this public repo.
+//
+// NTFY_TOKEN (optional secret): an ntfy.sh account access token. Without one, ntfy limits messages
+// by sending address, and Cloudflare's addresses are shared with countless other sites, so the free
+// daily quota can already be used up. With a token, the limit is this account's own.
 
 const MAX_BODY = 4000;   // bytes; a booking summary is well under this
 const MAX_FIELD = 300;   // characters per field
@@ -59,9 +63,12 @@ async function notify(request, env, url) {
   ].filter(Boolean);
 
   // Tapping the alert opens a text (or call) to the customer; buttons offer both
+  const headers = { "content-type": "application/json" };
+  const token = String(env.NTFY_TOKEN || "").trim();
+  if (token) headers.authorization = `Bearer ${token}`;
   const res = await fetch("https://ntfy.sh/", {
     method: "POST",
-    headers: { "content-type": "application/json" },
+    headers,
     body: JSON.stringify({
       topic,
       title: `New booking: ${name}`,
