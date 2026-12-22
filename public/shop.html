@@ -37,10 +37,17 @@
       <p class="shop-alt">Rather have it done for you? <a href="book.html">Book an install</a></p>
     </div>
 
-    <!-- Filled from the Shopify store by shop.js -->
+    <!-- Kit tiles, filled from the Shopify store by shop.js; clicking one opens it in the pop-up below -->
     <div class="kits" id="kits" aria-live="polite">
       <p class="shop-loading">Loading kits…</p>
     </div>
+
+    <dialog class="kit-dialog" id="kit-dialog" aria-labelledby="kit-title">
+      <button type="button" class="kit-dialog-close" aria-label="Close">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+      <div class="kit-dialog-body"></div>
+    </dialog>
 
     <p class="shop-note">Checkout is handled securely by Shopify.</p>
   </main>

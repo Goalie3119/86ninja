@@ -2,7 +2,8 @@
 // each visitor's browser, so price changes and sales in Shopify show up here by themselves.
 // Checkout always happens on Shopify: Buy Now opens the store's checkout with that kit in the cart.
 //
-// Fills #kit-cards (home page: compact cards) and #kits (shop page: full listings) when present.
+// Fills #kit-cards (home page: compact cards) and #kits (shop page: tiles that open the full kit
+// in #kit-dialog) when present.
 (() => {
   // The Shopify store. When the new site takes over dojoglow.com, the store moves to
   // shop.dojoglow.com and only this line changes.
@@ -49,82 +50,122 @@
     container.innerHTML = `<p class="shop-empty">The kits couldn't load right now. <a href="${SHOP_URL}">Shop on dojoglow.com</a></p>`;
   }
 
-  // ---------- Home page: compact cards ----------
+  // A compact kit tile: photo, name, starting price. A link on the home page, a button on the shop page.
+  function tileHtml(p, { href } = {}) {
+    const v = cheapest(p);
+    const inner = `
+      <span class="kit-card-img">${p.images[0] ? `<img src="${esc(sized(p.images[0].src, 640))}" alt="" loading="lazy">` : ""}</span>
+      <span class="kit-card-body">
+        <strong>${esc(p.title)}</strong>
+        <span class="kit-card-price">${priceHtml(v.price, v.compare_at_price, p.variants.length > 1 ? "From " : "")}</span>
+      </span>`;
+    return href
+      ? `<a class="kit-card" href="${esc(href)}">${inner}</a>`
+      : `<button type="button" class="kit-card" data-open="${esc(p.handle)}" aria-haspopup="dialog">${inner}</button>`;
+  }
+
+  // The full kit: photos, price, description, options, Buy Now and the install link
+  function kitHtml(p) {
+    const v = cheapest(p);
+    const option = p.options[0];
+    const choices = p.variants.length > 1;
+    const service = SERVICE_FOR[p.handle];
+    return `<article class="kit" data-handle="${esc(p.handle)}" aria-labelledby="kit-title">
+      <div class="kit-media">
+        <img class="kit-main" src="${esc(sized(p.images[0]?.src || "", 900))}" alt="${esc(p.images[0]?.alt || p.title)}">
+        ${p.images.length > 1 ? `<div class="kit-thumbs">${p.images.map((im, i) => `
+          <button type="button" class="kit-thumb" data-src="${esc(sized(im.src, 900))}" aria-label="Show photo ${i + 1} of ${p.images.length}" aria-pressed="${i === 0}">
+            <img src="${esc(sized(im.src, 160))}" alt="">
+          </button>`).join("")}</div>` : ""}
+      </div>
+      <div class="kit-info">
+        <h2 id="kit-title">${esc(p.title)}</h2>
+        <p class="kit-price-line">${priceHtml(v.price, v.compare_at_price)}</p>
+        <p class="kit-summary">${esc(summary(p.body_html))}</p>
+        ${choices ? `<fieldset class="chips kit-options">
+          <legend>${esc(option.name)}</legend>
+          ${p.variants.map((x) => `<label class="chip"><input type="radio" name="variant" value="${x.id}"
+              data-price="${x.price}" data-compare="${x.compare_at_price || ""}"${x.id === v.id ? " checked" : ""}${x.available ? "" : " disabled"}>
+            <span>${esc(x.title)}</span></label>`).join("")}
+        </fieldset>` : ""}
+        <div class="kit-actions">
+          <a class="btn kit-buy" href="${esc(buyUrl(v))}">Buy Now</a>
+          <a class="kit-details" href="${esc(productUrl(p))}">Details &amp; Reviews</a>
+        </div>
+        ${service ? `<p class="kit-install">Rather have it installed? <a href="book.html?service=${service}">Book an install</a></p>` : ""}
+      </div>
+    </article>`;
+  }
+
+  // ---------- Home page: compact cards that open the kit on the shop page ----------
   const cards = document.getElementById("kit-cards");
   if (cards) {
     products.then((list) => {
       if (!list.length) return showUnavailable(cards);
-      cards.innerHTML = list.map((p) => {
-        const v = cheapest(p);
-        const many = p.variants.length > 1;
-        return `<a class="kit-card" href="shop.html#${esc(p.handle)}">
-          <span class="kit-card-img">${p.images[0] ? `<img src="${esc(sized(p.images[0].src, 640))}" alt="" loading="lazy">` : ""}</span>
-          <span class="kit-card-body">
-            <strong>${esc(p.title)}</strong>
-            <span class="kit-card-price">${priceHtml(v.price, v.compare_at_price, many ? "From " : "")}</span>
-          </span>
-        </a>`;
-      }).join("");
+      cards.innerHTML = list.map((p) => tileHtml(p, { href: `shop.html#${p.handle}` })).join("");
     });
   }
 
-  // ---------- Shop page: full listings ----------
+  // ---------- Shop page: tiles, and the full kit in a pop-up ----------
   const kits = document.getElementById("kits");
-  if (kits) {
+  const dialog = document.getElementById("kit-dialog");
+  if (kits && dialog) {
+    const body = dialog.querySelector(".kit-dialog-body");
+    let byHandle = new Map();
+    let opener = null;
+
+    function openKit(handle, { fromTile = null } = {}) {
+      const p = byHandle.get(handle);
+      if (!p) return;
+      opener = fromTile;
+      body.innerHTML = kitHtml(p);
+      dialog.showModal();
+      dialog.querySelector(".kit-dialog-close").focus();
+      // Shareable: shop.html#starlight-kit opens this kit
+      history.replaceState(null, "", `#${handle}`);
+    }
+
+    // Tidy up after closing: clear the #kit from the address and return focus to its tile.
+    // Called directly by our own close controls; the "close" event covers the Esc key.
+    function afterClose() {
+      if (location.hash) history.replaceState(null, "", location.pathname + location.search);
+      if (opener) { opener.focus(); opener = null; }
+    }
+    function closeKit() {
+      if (dialog.open) dialog.close();
+      afterClose();
+    }
+    dialog.addEventListener("close", afterClose);
+    dialog.querySelector(".kit-dialog-close").addEventListener("click", closeKit);
+    // Clicking the dark backdrop (outside the panel) closes it
+    dialog.addEventListener("click", (e) => { if (e.target === dialog) closeKit(); });
+
+    // Picking an option updates the price and what Buy Now puts in the cart
+    dialog.addEventListener("change", (e) => {
+      const radio = e.target.closest('.kit-options input[type="radio"]');
+      if (!radio) return;
+      dialog.querySelector(".kit-price-line").innerHTML = priceHtml(radio.dataset.price, radio.dataset.compare);
+      dialog.querySelector(".kit-buy").href = `${SHOP_URL}/cart/${radio.value}:1`;
+    });
+    // Photo thumbnails swap the main photo
+    dialog.addEventListener("click", (e) => {
+      const thumb = e.target.closest(".kit-thumb");
+      if (!thumb) return;
+      dialog.querySelector(".kit-main").src = thumb.dataset.src;
+      dialog.querySelectorAll(".kit-thumb").forEach((t) => t.setAttribute("aria-pressed", String(t === thumb)));
+    });
+
     products.then((list) => {
       if (!list.length) return showUnavailable(kits);
-      kits.innerHTML = list.map((p) => {
-        const v = cheapest(p);
-        const option = p.options[0];
-        const choices = p.variants.length > 1;
-        const service = SERVICE_FOR[p.handle];
-        return `<article class="kit" id="${esc(p.handle)}" data-handle="${esc(p.handle)}">
-          <div class="kit-media">
-            <img class="kit-main" src="${esc(sized(p.images[0]?.src || "", 900))}" alt="${esc(p.images[0]?.alt || p.title)}" loading="lazy">
-            ${p.images.length > 1 ? `<div class="kit-thumbs">${p.images.map((im, i) => `
-              <button type="button" class="kit-thumb" data-src="${esc(sized(im.src, 900))}" aria-label="Show photo ${i + 1} of ${p.images.length}" aria-pressed="${i === 0}">
-                <img src="${esc(sized(im.src, 160))}" alt="">
-              </button>`).join("")}</div>` : ""}
-          </div>
-          <div class="kit-info">
-            <h2>${esc(p.title)}</h2>
-            <p class="kit-price-line">${priceHtml(v.price, v.compare_at_price)}</p>
-            <p class="kit-summary">${esc(summary(p.body_html))}</p>
-            ${choices ? `<fieldset class="chips kit-options">
-              <legend>${esc(option.name)}</legend>
-              ${p.variants.map((x) => `<label class="chip"><input type="radio" name="v-${esc(p.handle)}" value="${x.id}"
-                  data-price="${x.price}" data-compare="${x.compare_at_price || ""}"${x.id === v.id ? " checked" : ""}${x.available ? "" : " disabled"}>
-                <span>${esc(x.title)}</span></label>`).join("")}
-            </fieldset>` : ""}
-            <div class="kit-actions">
-              <a class="btn kit-buy" href="${esc(buyUrl(v))}">Buy Now</a>
-              <a class="kit-details" href="${esc(productUrl(p))}">Details &amp; Reviews</a>
-            </div>
-            ${service ? `<p class="kit-install">Rather have it installed? <a href="book.html?service=${service}">Book an install</a></p>` : ""}
-          </div>
-        </article>`;
-      }).join("");
-
-      // Picking an option updates the price and what Buy Now puts in the cart
-      kits.addEventListener("change", (e) => {
-        const radio = e.target.closest('.kit-options input[type="radio"]');
-        if (!radio) return;
-        const kit = radio.closest(".kit");
-        kit.querySelector(".kit-price-line").innerHTML = priceHtml(radio.dataset.price, radio.dataset.compare);
-        kit.querySelector(".kit-buy").href = `${SHOP_URL}/cart/${radio.value}:1`;
-      });
-      // Photo thumbnails swap the main photo
+      byHandle = new Map(list.map((p) => [p.handle, p]));
+      kits.innerHTML = list.map((p) => tileHtml(p)).join("");
       kits.addEventListener("click", (e) => {
-        const thumb = e.target.closest(".kit-thumb");
-        if (!thumb) return;
-        const kit = thumb.closest(".kit");
-        kit.querySelector(".kit-main").src = thumb.dataset.src;
-        kit.querySelectorAll(".kit-thumb").forEach((t) => t.setAttribute("aria-pressed", String(t === thumb)));
+        const tile = e.target.closest("[data-open]");
+        if (tile) openKit(tile.dataset.open, { fromTile: tile });
       });
-
-      // Arriving from a home-page card (shop.html#starlight-kit): bring that kit into view
-      const target = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
-      if (target) target.scrollIntoView({ block: "start", behavior: "instant" });
+      // Arriving from a home-page card (shop.html#starlight-kit): open that kit
+      const handle = decodeURIComponent(location.hash.slice(1));
+      if (handle) openKit(handle, { fromTile: kits.querySelector(`[data-open="${CSS.escape(handle)}"]`) });
     });
   }
 })();
