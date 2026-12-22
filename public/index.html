@@ -17,6 +17,8 @@
   <!-- Text, gallery and reviews come from Sanity (see main.js) -->
   <link rel="preconnect" href="https://07jssx53.apicdn.sanity.io" crossorigin>
   <link rel="preconnect" href="https://cdn.sanity.io">
+  <link rel="preconnect" href="https://dojoglow.com" crossorigin>
+  <link rel="preconnect" href="https://cdn.shopify.com">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
@@ -33,6 +35,7 @@
     </button>
     <nav aria-label="Main" id="main-nav">
       <a href="#work">Installs</a>
+      <a href="shop.html">Shop</a>
       <a href="#gallery">Gallery</a>
       <a href="#reviews">Reviews</a>
       <a href="#ninja">The Ninja</a>
@@ -95,6 +98,16 @@
         <p data-text="ambient-text">Light lines tucked into the dash, doors and footwells that match your headliner or react to music. Factory-looking trim, no visible wires.</p>
         <p class="quote"><a href="book.html?service=ambient" data-text="ambient-price">Priced per car — request a quote</a></p>
       </article>
+    </section>
+
+    <!-- DIY kits from the Shopify store (filled by shop.js) -->
+    <section class="kits-home" id="shop" aria-labelledby="shop-title">
+      <div class="section-head">
+        <h2 id="shop-title" data-text="shop-title">Rather Install It Yourself?</h2>
+        <p data-text="shop-intro">Grab the same kits I use. Free shipping on every order.</p>
+      </div>
+      <div class="kit-cards" id="kit-cards" aria-live="polite"></div>
+      <p class="kits-more"><a class="btn btn-ghost" href="shop.html">Shop All Kits</a></p>
     </section>
 
     <section class="gallery" id="gallery" aria-labelledby="gallery-title">
@@ -189,6 +202,7 @@
   </footer>
 
   <script src="content.js?v=dev"></script>
+  <script src="shop.js?v=dev"></script>
   <script src="main.js?v=dev"></script>
 </body>
 </html>
