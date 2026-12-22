@@ -1,11 +1,15 @@
-// Cloudflare Workers settings: serves the website's files as a static site.
-// Cloudflare deploys this automatically on every push to main.
+// Cloudflare Workers settings. Cloudflare deploys this automatically on every push to main.
 {
   "name": "dojoglow",
   "compatibility_date": "2026-12-10",
   "observability": { "enabled": true },
+  // Handles /api/... requests (booking alerts); every other request is a website file
+  "main": "worker/index.js",
   "assets": {
     // Only the public/ folder goes online; studio/ and the rest of the repo stay private
-    "directory": "./public"
+    "directory": "./public",
+    "binding": "ASSETS"
   }
+  // The private alert channel name is a secret set in the Cloudflare dashboard (NTFY_TOPIC),
+  // not here, because this repo is public.
 }

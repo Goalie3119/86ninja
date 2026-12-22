@@ -339,9 +339,37 @@
   const clearDraft = () => { try { localStorage.removeItem(DRAFT_KEY); } catch {} };
 
   // ---------- Sending ----------
-  // Requests are emailed through FormSubmit (formsubmit.co). A new website address can trigger a
-  // one-time activation email to this inbox; click Activate Form in it once.
+  // Each request goes two ways at once:
+  //  - an email through FormSubmit (formsubmit.co). A new website address can trigger a one-time
+  //    activation email to this inbox; click Activate Form in it once.
+  //  - a phone alert through the site's Cloudflare Worker (/api/notify, see worker/index.js)
+  // The customer sees success if either one gets through.
   const FORM_ENDPOINT = "https://formsubmit.co/ajax/detrimentalow@gmail.com";
+  const ALERT_ENDPOINT = "/api/notify";
+
+  async function sendEmail(payload) {
+    const res = await fetch(FORM_ENDPOINT, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify(payload),
+    });
+    const data = await res.json().catch(() => ({}));
+    // FormSubmit answers the very first request from a new address with an activation notice
+    if (/activat/i.test(data.message || "")) return "activation";
+    if (!res.ok || String(data.success) !== "true") throw new Error(data.message || res.status);
+    return "sent";
+  }
+
+  async function sendAlert(alert) {
+    const res = await fetch(ALERT_ENDPOINT, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(alert),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data.ok) throw new Error(data.error || res.status);
+    return "sent";
+  }
 
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
@@ -381,20 +409,25 @@
     btnSend.textContent = "Sending…";
     status.textContent = "";
     status.className = "form-status";
+    const alert = {
+      name, phone, reach, car: car.text, wants: short, estimate: estimateText(),
+      when: `${prettyDate(dateInput.value)}, ${picked("time") || "Any Time"}`,
+      notes: form.elements.notes.value.trim(), ref, honey: form.elements._honey.value,
+    };
     try {
-      const res = await fetch(FORM_ENDPOINT, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify(payload),
-      });
-      const data = await res.json().catch(() => ({}));
-      // FormSubmit answers the very first request from a new address with an activation notice
-      if (/activat/i.test(data.message || "")) {
-        status.textContent = "Booking isn't switched on yet for this site. The owner needs to click Activate Form in the email from FormSubmit. Try again after that.";
-        status.className = "form-status error";
-        return;
+      const [email, push] = await Promise.allSettled([sendEmail(payload), sendAlert(alert)]);
+      if (email.status === "rejected") console.error("Booking email failed:", email.reason);
+      if (push.status === "rejected") console.warn("Booking alert failed:", push.reason);
+      const emailed = email.status === "fulfilled" && email.value === "sent";
+      const alerted = push.status === "fulfilled";
+      if (!emailed && !alerted) {
+        if (email.status === "fulfilled" && email.value === "activation") {
+          status.textContent = "Booking isn't switched on yet for this site. The owner needs to click Activate Form in the email from FormSubmit. Try again after that.";
+          status.className = "form-status error";
+          return;
+        }
+        throw new Error("Neither the email nor the alert went through");
       }
-      if (!res.ok || String(data.success) !== "true") throw new Error(data.message || res.status);
 
       clearDraft();
       form.hidden = true;

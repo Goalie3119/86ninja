@@ -1,0 +1,74 @@
+// Dojoglow's Cloudflare Worker.
+//
+// Website files are served straight from public/. This only handles POST /api/notify, sent by the
+// booking page after a request goes out: it pushes a phone alert to the owner through ntfy
+// (https://ntfy.sh). The ntfy topic works like a password, so it lives in the NTFY_TOPIC secret
+// (Cloudflare dashboard > dojoglow > Settings > Variables and Secrets), never in this public repo.
+
+const MAX_BODY = 4000;   // bytes; a booking summary is well under this
+const MAX_FIELD = 300;   // characters per field
+
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    if (url.pathname === "/api/notify") return notify(request, env, url);
+    return env.ASSETS.fetch(request);
+  },
+};
+
+const json = (body, status = 200) =>
+  new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
+
+async function notify(request, env, url) {
+  if (request.method !== "POST") return json({ ok: false, error: "POST only" }, 405);
+
+  // Only the site's own pages may ask for an alert
+  const origin = request.headers.get("origin");
+  if (!origin || new URL(origin).host !== url.host) return json({ ok: false, error: "Wrong origin" }, 403);
+
+  if (!env.NTFY_TOPIC) return json({ ok: false, error: "Alerts aren't set up yet" }, 503);
+
+  const raw = await request.text();
+  if (raw.length > MAX_BODY) return json({ ok: false, error: "Too large" }, 413);
+  let b;
+  try { b = JSON.parse(raw); } catch { return json({ ok: false, error: "Bad JSON" }, 400); }
+
+  const field = (k) => String(b?.[k] ?? "").replace(/\s+/g, " ").trim().slice(0, MAX_FIELD);
+  // Spam trap filled in: pretend it worked, send nothing
+  if (field("honey")) return json({ ok: true });
+
+  const name = field("name");
+  const digits = field("phone").replace(/\D/g, "").replace(/^1(?=\d{10}$)/, "");
+  if (!name || digits.length !== 10) return json({ ok: false, error: "Missing name or phone" }, 400);
+
+  const phone = `(${digits.slice(0, 3)}) ${digits.slice(3, 6)}-${digits.slice(6)}`;
+  const reach = field("reach") === "Call" ? "Call" : "Text";
+  const lines = [
+    field("car"),
+    field("wants"),
+    field("estimate") && `Estimate: ${field("estimate")}`,
+    field("when") && `When: ${field("when")}`,
+    `${phone}, prefers ${reach.toLowerCase()}`,
+    field("notes") && `Notes: ${field("notes")}`,
+    field("ref") && `Ref ${field("ref")}`,
+  ].filter(Boolean);
+
+  // Tapping the alert opens a text (or call) to the customer; buttons offer both
+  const res = await fetch("https://ntfy.sh/", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({
+      topic: env.NTFY_TOPIC,
+      title: `New booking: ${name}`,
+      message: lines.join("\n"),
+      tags: ["car", "sparkles"],
+      priority: 4,
+      click: `${reach === "Call" ? "tel" : "sms"}:+1${digits}`,
+      actions: [
+        { action: "view", label: "Text", url: `sms:+1${digits}`, clear: true },
+        { action: "view", label: "Call", url: `tel:+1${digits}`, clear: true },
+      ],
+    }),
+  });
+  return json({ ok: res.ok }, res.ok ? 200 : 502);
+}
