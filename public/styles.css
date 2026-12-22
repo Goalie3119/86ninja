@@ -410,6 +410,7 @@ h3 { font-size: 1.15rem; }
   color: var(--glow-hi); border: 1px solid var(--line);
 }
 .kits-more { margin: 28px 0 0; }
+.kits-home { padding-bottom: clamp(64px, 10vw, 120px); }
 .shop-empty, .shop-loading { color: var(--muted); }
 
 .shop { max-width: var(--max); margin: 0 auto; padding: 110px var(--gutter) clamp(64px, 10vw, 110px); }
@@ -693,7 +694,7 @@ body.menu-open .to-top { opacity: 0; visibility: hidden; }
     padding-top: 56px; padding-bottom: 56px;
     background: linear-gradient(90deg, transparent, var(--glow) 50%, transparent) top / 100% 1px no-repeat;
   }
-  .work, .gallery, .ninja {
+  .work, .reviews, .book {
     background:
       linear-gradient(90deg, transparent, var(--glow) 50%, transparent) top / 100% 1px no-repeat,
       color-mix(in oklab, var(--glow) 7%, var(--suede-2));
