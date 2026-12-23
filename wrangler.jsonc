@@ -7,6 +7,8 @@
   "main": "worker/index.js",
   // The site's addresses. Cloudflare creates their DNS records when it deploys.
   // (The Shopify store lives at shop.dojoglow.com, a separate DNS record.)
+  // Keep the old *.workers.dev address alive so old links forward to dojoglow.com (see worker/index.js)
+  "workers_dev": true,
   "routes": [
     { "pattern": "dojoglow.com", "custom_domain": true },
     { "pattern": "www.dojoglow.com", "custom_domain": true }
