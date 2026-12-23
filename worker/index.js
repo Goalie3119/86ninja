@@ -206,8 +206,10 @@ async function sendAlert(bk, env) {
 
 // ---------- Reviews from real customers ----------
 // A review link carries the booking reference and a key made from it with REVIEW_SECRET, so links
-// can't be made up. Each reference can be used for one review. Reviews are saved as unpublished
-// drafts: the public site can't see them until he clicks Publish in Sanity Studio.
+// can't be made up. Each reference can be used for one review, ever: sending a review also saves a
+// private "link used" record (drafts.reviewlink-<ref>) that stays even if the review is deleted, so
+// a rejected review can't simply be sent again. Reviews are saved as unpublished drafts: the public
+// site can't see them until he clicks Publish in Sanity Studio.
 const SANITY = { project: "07jssx53", dataset: "production", api: "v2025-02-19" };
 const REF_RE = /^DG-[A-Z0-9]{4,10}$/;
 
@@ -247,9 +249,9 @@ async function sanity(env, path, init = {}) {
   return data;
 }
 
-// Has this booking reference already left a review (approved or waiting)?
+// Has this booking reference already been used (review waiting, approved, or deleted after use)?
 async function reviewUsed(env, ref) {
-  const ids = JSON.stringify([`review-${ref}`, `drafts.review-${ref}`]);
+  const ids = JSON.stringify([`review-${ref}`, `drafts.review-${ref}`, `drafts.reviewlink-${ref}`]);
   const q = new URLSearchParams({ query: "count(*[_id in $ids])", $ids: ids, perspective: "raw" });
   const data = await sanity(env, `query/${SANITY.dataset}?${q}`);
   return data.result > 0;
@@ -295,14 +297,18 @@ async function reviewSubmit(request, env, url) {
     if (await reviewUsed(env, ref)) return json({ ok: false, error: "A review was already sent with this link. Thank you!" }, 409);
     await sanity(env, `mutate/${SANITY.dataset}`, {
       method: "POST",
-      body: JSON.stringify({ mutations: [{ create: {
-        _id: `drafts.review-${ref}`,
-        _type: "customerReview",
-        ...review,
-        featured: false,
-        bookingRef: ref,
-        submittedAt: new Date().toISOString(),
-      } }] }),
+      body: JSON.stringify({ mutations: [
+        { create: {
+          _id: `drafts.review-${ref}`,
+          _type: "customerReview",
+          ...review,
+          featured: false,
+          bookingRef: ref,
+          submittedAt: new Date().toISOString(),
+        } },
+        // The "link used" record: private (a draft), not shown in the Studio, kept for good
+        { createIfNotExists: { _id: `drafts.reviewlink-${ref}`, _type: "reviewLinkUsed", ref, usedAt: new Date().toISOString() } },
+      ] }),
     });
   } catch (err) {
     console.error("Review save failed", err);
