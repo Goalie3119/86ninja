@@ -28,8 +28,8 @@ const STORE_PATHS = /^\/(products|collections|cart|checkout|checkouts|pages|poli
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
-    // One address for the site: www.dojoglow.com -> dojoglow.com
-    if (url.hostname === `www.${SITE_HOST}`) {
+    // One address for the site: www.dojoglow.com and the old workers.dev address -> dojoglow.com
+    if (url.hostname === `www.${SITE_HOST}` || url.hostname.endsWith(".workers.dev")) {
       url.hostname = SITE_HOST;
       return Response.redirect(url.toString(), 301);
     }
