@@ -5,6 +5,12 @@
   "observability": { "enabled": true },
   // Handles /api/book, www and old-store-link forwarding; everything else is a website file
   "main": "worker/index.js",
+  // The site's addresses. Cloudflare creates their DNS records when it deploys.
+  // (The Shopify store lives at shop.dojoglow.com, a separate DNS record.)
+  "routes": [
+    { "pattern": "dojoglow.com", "custom_domain": true },
+    { "pattern": "www.dojoglow.com", "custom_domain": true }
+  ],
   "assets": {
     // Only the public/ folder goes online; studio/ and the rest of the repo stay private
     "directory": "./public",
