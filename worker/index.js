@@ -19,9 +19,23 @@ const MAX_BODY = 6000;   // bytes; a booking is well under this
 const MAX_FIELD = 300;   // characters per field (notes get more)
 const FROM = "Dojoglow Bookings <onboarding@resend.dev>"; // switch to a verified domain address later
 
+const SITE_HOST = "dojoglow.com";
+const SHOP_ORIGIN = "https://shop.dojoglow.com";
+// Paths that belonged to the Shopify store when it lived on dojoglow.com. Old links (TikTok bio,
+// posts, emails, order pages) go to the same page on the store's new address.
+const STORE_PATHS = /^\/(products|collections|cart|checkout|checkouts|pages|policies|account|orders|blogs|search|apps|discount|gift_cards|tools|services)(\/|$)/;
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    // One address for the site: www.dojoglow.com -> dojoglow.com
+    if (url.hostname === `www.${SITE_HOST}`) {
+      url.hostname = SITE_HOST;
+      return Response.redirect(url.toString(), 301);
+    }
+    if (STORE_PATHS.test(url.pathname)) {
+      return Response.redirect(SHOP_ORIGIN + url.pathname + url.search, 301);
+    }
     if (url.pathname === "/api/book") return book(request, env, url);
     return env.ASSETS.fetch(request);
   },

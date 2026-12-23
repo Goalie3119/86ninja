@@ -5,9 +5,8 @@
 // Fills #kit-cards (home page: compact cards) and #kits (shop page: tiles that open the full kit
 // in #kit-dialog) when present.
 (() => {
-  // The Shopify store. When the new site takes over dojoglow.com, the store moves to
-  // shop.dojoglow.com and only this line changes.
-  const SHOP_URL = "https://dojoglow.com";
+  // The Shopify store (its own subdomain; dojoglow.com is this site)
+  const SHOP_URL = "https://shop.dojoglow.com";
   // Which booking-page service matches each kit, for "rather have it installed?" links
   const SERVICE_FOR = {
     "starlight-kit": "starlight",
