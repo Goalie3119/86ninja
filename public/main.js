@@ -446,9 +446,10 @@
   });
 
   // ---------- Reviews ----------
-  // Reviews from the Reviews list in Sanity, in the order they're arranged there.
-  content.then(({ reviews: list }) => {
-    const reviews = (list || [])
+  // Reviews from Sanity: his own Reviews list (in the order arranged there), then approved customer reviews.
+  // His own reviews first, then approved reviews customers sent in (newest first)
+  content.then(({ reviews: own, customerReviews }) => {
+    const reviews = [...(own || []), ...(customerReviews || [])]
       .filter((r) => r && r.text && r.text.trim())
       .map((r) => ({
         name: r.name || "",

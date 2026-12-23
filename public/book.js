@@ -353,7 +353,9 @@
 
     const car = carValue();
     const services = serviceBoxes.filter((b) => b.checked).map((b) => b.value);
-    const ref = `DG-${Date.now().toString(36).slice(-5).toUpperCase()}`;
+    // Random reference (about a billion possibilities), no look-alike characters
+    const REF_CHARS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+    const ref = `DG-${[...crypto.getRandomValues(new Uint8Array(6))].map((n) => REF_CHARS[n % REF_CHARS.length]).join("")}`;
     const name = nameInput.value.trim();
     const phone = prettyPhone(phoneInput.value);
     const reach = picked("reach") || "Text";

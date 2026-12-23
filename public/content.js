@@ -2,13 +2,15 @@
 //
 // Text, gallery and reviews are edited in Sanity Studio (https://dojoglow.sanity.studio) and read
 // here from Sanity's public CDN on each visit. If Sanity can't be reached, pages keep their
-// built-in text. Page scripts use window.DOJO.content for the gallery and reviews.
+// built-in text. Page scripts use window.DOJO.content for the gallery and reviews. Customer reviews
+// only appear once approved (published) in Sanity; drafts aren't visible here.
 (() => {
   const SANITY = { projectId: "07jssx53", dataset: "production", apiVersion: "2025-02-19" };
   const CONTENT_QUERY = `{
     "text": *[_id == "siteText"][0],
     "gallery": *[_id == "gallery"][0].items[]{ _type, caption, alt, "url": asset->url },
-    "reviews": *[_id == "reviews"][0].items[]{ name, car, work, stars, featured, text }
+    "reviews": *[_id == "reviews"][0].items[]{ name, car, work, stars, featured, text },
+    "customerReviews": *[_type == "customerReview"] | order(submittedAt desc){ name, car, work, stars, featured, text }
   }`;
 
   const content = fetch(

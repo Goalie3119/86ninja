@@ -9,7 +9,7 @@ export const reviews = defineType({
     defineField({
       name: 'items',
       title: 'Reviews',
-      description: 'Drag to reorder. The rating at the top of the section is worked out from the stars.',
+      description: 'Reviews you add yourself. Drag to reorder. Reviews customers send in are under Customer Reviews; the site shows these first, then approved customer reviews.',
       type: 'array',
       of: [
         defineArrayMember({

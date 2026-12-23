@@ -13,22 +13,32 @@ export default defineConfig({
 
   plugins: [
     structureTool({
-      // A plain menu of the three things to edit, each opening its single document
+      // A plain menu: the three single documents, then reviews sent in by customers
       structure: (S) =>
         S.list()
           .title('Website')
-          .items(
-            SINGLETONS.map(({type, title}) =>
+          .items([
+            ...SINGLETONS.map(({type, title}) =>
               S.listItem().title(title).id(type).child(S.document().schemaType(type).documentId(type).title(title)),
             ),
-          ),
+            S.divider(),
+            S.listItem()
+              .title('Customer Reviews')
+              .id('customerReview')
+              .child(
+                S.documentTypeList('customerReview')
+                  .title('Customer Reviews (Publish to Approve)')
+                  .defaultOrdering([{field: 'submittedAt', direction: 'desc'}]),
+              ),
+          ]),
     }),
   ],
 
   schema: {
     types: schemaTypes,
-    // No "create new" for the single documents
-    templates: (templates) => templates.filter(({schemaType}) => !singletonTypes.has(schemaType)),
+    // No "create new" for the single documents, or for customer reviews (customers send those)
+    templates: (templates) =>
+      templates.filter(({schemaType}) => !singletonTypes.has(schemaType) && schemaType !== 'customerReview'),
   },
 
   document: {

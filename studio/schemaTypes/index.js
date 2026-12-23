@@ -1,8 +1,9 @@
 import {siteText} from './siteText'
 import {gallery} from './gallery'
 import {reviews} from './reviews'
+import {customerReview} from './customerReview'
 
-export const schemaTypes = [siteText, gallery, reviews]
+export const schemaTypes = [siteText, gallery, reviews, customerReview]
 
 // Each of these is a single document (one Site Text, one Gallery, one Reviews list)
 export const SINGLETONS = [

@@ -1,7 +1,11 @@
 // Dojoglow's Cloudflare Worker.
 //
-// Website files are served straight from public/. This only handles POST /api/book, sent by the
-// booking page. It delivers each request two ways at once:
+// Website files come from public/. The Worker also handles:
+//   POST /api/book          booking requests (below)
+//   GET  /api/review/check  whether a customer's private review link is valid and unused
+//   POST /api/review        a review sent through that link, saved to Sanity as an unpublished draft
+//
+// Each booking request is delivered two ways at once:
 //   - an email through Resend (https://resend.com), usually within seconds
 //   - a phone alert through ntfy (https://ntfy.sh), with Text and Call buttons
 // The customer sees success if either one gets through.
@@ -14,6 +18,8 @@
 //   NTFY_TOPIC      the private ntfy topic his phone app subscribes to (works like a password)
 //   NTFY_TOKEN      ntfy.sh account access token. Without one, ntfy limits messages by sending
 //                   address, and Cloudflare's addresses are shared with countless other sites.
+//   REVIEW_SECRET   signs review links so only real customers (with a booking reference) can review
+//   SANITY_WRITE_TOKEN  Sanity API token (Editor) used to save submitted reviews as drafts
 
 const MAX_BODY = 6000;   // bytes; a booking is well under this
 const MAX_FIELD = 300;   // characters per field (notes get more)
@@ -37,6 +43,8 @@ export default {
       return Response.redirect(SHOP_ORIGIN + url.pathname + url.search, 301);
     }
     if (url.pathname === "/api/book") return book(request, env, url);
+    if (url.pathname === "/api/review/check") return reviewCheck(request, env, url);
+    if (url.pathname === "/api/review") return reviewSubmit(request, env, url);
     return env.ASSETS.fetch(request);
   },
 };
@@ -81,6 +89,7 @@ async function book(request, env, url) {
   };
   if (!booking.name || digits.length !== 10) return json({ ok: false, error: "Missing name or phone" }, 400);
 
+  booking.reviewLink = await reviewLink(env, booking).catch(() => "");
   const [email, alert] = await Promise.allSettled([sendEmail(booking, env), sendAlert(booking, env)]);
   const result = {
     ok: email.status === "fulfilled" || alert.status === "fulfilled",
@@ -110,6 +119,8 @@ async function sendEmail(bk, env) {
     ["Time of day", bk.time || "Any Time"],
     ["Notes", bk.notes || "(none)"],
     ["Reference", bk.ref],
+    ...(bk.reviewLink ? [["Review link", bk.reviewLink,
+      `<a href="${escHtml(bk.reviewLink)}">Their private review link</a><br><span style="color:#5b6478;font-size:13px">After the install, text this link to ${escHtml(bk.name.split(" ")[0])}. It works once.</span>`]] : []),
   ].map(([label, text, html]) => [label, text, html || escHtml(text).replace(/\n/g, "<br>")]);
   const html = `<!doctype html><html><body style="margin:0;padding:24px;background:#f4f6fa;font-family:Arial,Helvetica,sans-serif;color:#0b1020">
   <table role="presentation" style="max-width:560px;margin:0 auto;background:#fff;border-radius:12px;border:1px solid #dde3ee;border-collapse:separate;overflow:hidden">
@@ -191,4 +202,134 @@ async function sendAlert(bk, env) {
     // Says whether an account token was sent (never the token itself), to tell quota problems apart
     throw new Error(`ntfy refused the alert (${res.status}, ${token ? "with" : "without"} account token)${reason ? `: ${reason}` : ""}`);
   }
+}
+
+// ---------- Reviews from real customers ----------
+// A review link carries the booking reference and a key made from it with REVIEW_SECRET, so links
+// can't be made up. Each reference can be used for one review. Reviews are saved as unpublished
+// drafts: the public site can't see them until he clicks Publish in Sanity Studio.
+const SANITY = { project: "07jssx53", dataset: "production", api: "v2025-02-19" };
+const REF_RE = /^DG-[A-Z0-9]{4,10}$/;
+
+async function reviewKey(env, ref) {
+  const secret = clean(env.REVIEW_SECRET);
+  if (!secret) throw new Error("Reviews aren't set up yet");
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const sig = new Uint8Array(await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(`review:${ref}`)));
+  return btoa(String.fromCharCode(...sig)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "").slice(0, 22);
+}
+
+async function reviewLink(env, bk) {
+  if (!REF_RE.test(bk.ref)) return "";
+  const params = new URLSearchParams({ ref: bk.ref, key: await reviewKey(env, bk.ref), name: bk.name.split(" ")[0], car: bk.car, work: bk.services });
+  return `https://${SITE_HOST}/review?${params}`;
+}
+
+// Checks the link's key without leaking timing differences
+async function validKey(env, ref, key) {
+  if (!REF_RE.test(ref) || typeof key !== "string") return false;
+  const expected = await reviewKey(env, ref);
+  if (key.length !== expected.length) return false;
+  let diff = 0;
+  for (let i = 0; i < key.length; i++) diff |= key.charCodeAt(i) ^ expected.charCodeAt(i);
+  return diff === 0;
+}
+
+async function sanity(env, path, init = {}) {
+  const token = clean(env.SANITY_WRITE_TOKEN);
+  if (!token) throw new Error("Reviews aren't set up yet");
+  const res = await fetch(`https://${SANITY.project}.api.sanity.io/${SANITY.api}/data/${path}`, {
+    ...init,
+    headers: { authorization: `Bearer ${token}`, "content-type": "application/json", ...(init.headers || {}) },
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(`Sanity ${res.status}: ${data?.error?.description || data?.message || ""}`);
+  return data;
+}
+
+// Has this booking reference already left a review (approved or waiting)?
+async function reviewUsed(env, ref) {
+  const ids = JSON.stringify([`review-${ref}`, `drafts.review-${ref}`]);
+  const q = new URLSearchParams({ query: "count(*[_id in $ids])", $ids: ids, perspective: "raw" });
+  const data = await sanity(env, `query/${SANITY.dataset}?${q}`);
+  return data.result > 0;
+}
+
+async function reviewCheck(request, env, url) {
+  const ref = url.searchParams.get("ref") || "";
+  const key = url.searchParams.get("key") || "";
+  try {
+    if (!(await validKey(env, ref, key))) return json({ ok: false, reason: "invalid" });
+    if (await reviewUsed(env, ref)) return json({ ok: false, reason: "used" });
+    return json({ ok: true });
+  } catch (err) {
+    console.error("Review check failed", err);
+    return json({ ok: false, reason: "unavailable" }, 503);
+  }
+}
+
+async function reviewSubmit(request, env, url) {
+  if (request.method !== "POST") return json({ ok: false, error: "POST only" }, 405);
+  const origin = request.headers.get("origin");
+  if (!origin || new URL(origin).host !== url.host) return json({ ok: false, error: "Wrong origin" }, 403);
+
+  const raw = await request.text();
+  if (raw.length > MAX_BODY) return json({ ok: false, error: "Too large" }, 413);
+  let b;
+  try { b = JSON.parse(raw); } catch { return json({ ok: false, error: "Bad JSON" }, 400); }
+  const field = (k, max = 120) => String(b?.[k] ?? "").replace(/[ \t]+/g, " ").trim().slice(0, max);
+  if (field("honey")) return json({ ok: true });
+
+  const ref = field("ref", 20);
+  const review = {
+    name: field("name", 60),
+    car: field("car"),
+    work: field("work"),
+    stars: Math.min(5, Math.max(1, Math.round(Number(b?.stars) || 0))),
+    text: field("text", 2000),
+  };
+  if (!review.name || !review.text || !b?.stars) return json({ ok: false, error: "Add your name, stars and a review." }, 400);
+
+  try {
+    if (!(await validKey(env, ref, field("key", 40)))) return json({ ok: false, error: "This review link isn't valid." }, 403);
+    if (await reviewUsed(env, ref)) return json({ ok: false, error: "A review was already sent with this link. Thank you!" }, 409);
+    await sanity(env, `mutate/${SANITY.dataset}`, {
+      method: "POST",
+      body: JSON.stringify({ mutations: [{ create: {
+        _id: `drafts.review-${ref}`,
+        _type: "customerReview",
+        ...review,
+        featured: false,
+        bookingRef: ref,
+        submittedAt: new Date().toISOString(),
+      } }] }),
+    });
+  } catch (err) {
+    console.error("Review save failed", err);
+    return json({ ok: false, error: "Your review couldn't be saved right now. Please try again in a bit." }, 503);
+  }
+
+  // Let him know there's a review to approve (best effort)
+  await pushAlert(env, {
+    title: `New review from ${review.name}: ${"★".repeat(review.stars)}`,
+    message: `${review.text.slice(0, 240)}\n\nOpen Sanity Studio > Customer Reviews and click Publish to show it on the site.`,
+    click: `https://dojoglow.sanity.studio/intent/edit/id=review-${ref};type=customerReview`,
+    tags: ["star"],
+  }).catch((err) => console.warn("Review alert failed", err));
+
+  return json({ ok: true });
+}
+
+async function pushAlert(env, { title, message, click, tags = [], actions }) {
+  const topic = clean(env.NTFY_TOPIC);
+  if (!topic) throw new Error("Alerts aren't set up yet");
+  const headers = { "content-type": "application/json" };
+  const token = clean(env.NTFY_TOKEN);
+  if (token) headers.authorization = `Bearer ${token}`;
+  const res = await fetch("https://ntfy.sh/", {
+    method: "POST",
+    headers,
+    body: JSON.stringify({ topic, title, message, click, tags, priority: 3, ...(actions ? { actions } : {}) }),
+  });
+  if (!res.ok) throw new Error(`ntfy ${res.status}`);
 }

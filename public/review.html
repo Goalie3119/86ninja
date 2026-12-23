@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Leave a Review | Dojoglow</title>
+  <meta name="description" content="Tell others how your Dojoglow install turned out.">
+  <!-- Private links for customers only; keep this page out of search results -->
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#000000">
+  <link rel="icon" href="images/brand/favicon.png" type="image/png">
+  <link rel="apple-touch-icon" href="images/brand/apple-touch-icon.png">
+  <link rel="preconnect" href="https://07jssx53.apicdn.sanity.io" crossorigin>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=dev">
+</head>
+<body class="review-page">
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="topbar scrolled">
+    <a class="brand" href="./" aria-label="Dojoglow home"><img src="images/brand/logo-white.png" width="1200" height="773" alt=""></a>
+    <a class="back-link" href="./">Back to Site</a>
+  </header>
+
+  <main id="main" class="wizard">
+    <h1>Leave a Review</h1>
+
+    <!-- While the link is checked -->
+    <p class="review-status" id="review-checking">Checking your review link…</p>
+
+    <!-- The link is missing, made up, or already used -->
+    <section class="review-note" id="review-problem" hidden>
+      <p id="review-problem-text"></p>
+      <a class="btn btn-ghost" href="./">Back to Dojoglow</a>
+    </section>
+
+    <form class="book-form review-form" id="review-form" novalidate hidden>
+      <p class="wizard-sub">Thanks for choosing Dojoglow! How did your lighting turn out?</p>
+
+      <fieldset class="star-pick" aria-describedby="err-stars">
+        <legend>Your Rating</legend>
+        <div class="star-row">
+          <input type="radio" name="stars" id="star-5" value="5"><label for="star-5" title="5 stars">★<span class="visually-hidden">5 stars</span></label>
+          <input type="radio" name="stars" id="star-4" value="4"><label for="star-4" title="4 stars">★<span class="visually-hidden">4 stars</span></label>
+          <input type="radio" name="stars" id="star-3" value="3"><label for="star-3" title="3 stars">★<span class="visually-hidden">3 stars</span></label>
+          <input type="radio" name="stars" id="star-2" value="2"><label for="star-2" title="2 stars">★<span class="visually-hidden">2 stars</span></label>
+          <input type="radio" name="stars" id="star-1" value="1"><label for="star-1" title="1 star">★<span class="visually-hidden">1 star</span></label>
+        </div>
+        <span class="field-error" id="err-stars"></span>
+      </fieldset>
+
+      <label>Your Review
+        <textarea name="text" id="r-text" rows="5" maxlength="2000" required aria-describedby="err-text"
+          placeholder="How does it look? How was the install?"></textarea>
+        <span class="field-error" id="err-text"></span>
+      </label>
+
+      <label>Name to Show
+        <input name="name" id="r-name" maxlength="60" autocomplete="name" required aria-describedby="err-name">
+        <span class="field-note">First name and last initial is perfect, like "Jordan M."</span>
+        <span class="field-error" id="err-name"></span>
+      </label>
+
+      <div class="vehicle-row review-details">
+        <label>Car
+          <input name="car" id="r-car" maxlength="120">
+        </label>
+        <label>Work Done
+          <input name="work" id="r-work" maxlength="120">
+        </label>
+      </div>
+
+      <!-- Spam trap: hidden from people, bots fill it in -->
+      <input type="text" name="_honey" class="honey" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <button class="btn" type="submit" id="r-send">Send Review</button>
+      <p class="form-status" id="review-status" role="status"></p>
+    </form>
+
+    <section class="done" id="review-done" hidden aria-labelledby="review-done-title">
+      <div class="done-mark" aria-hidden="true"></div>
+      <h2 id="review-done-title" tabindex="-1">Thank You!</h2>
+      <p>Your review was sent. It'll show on the site once it's approved.</p>
+      <a class="btn btn-ghost" href="./">Back to Dojoglow</a>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p>Dojoglow. Lighting installs by appointment. <a href="https://www.tiktok.com/@86ninja_" rel="noopener">TikTok @86ninja_</a></p>
+    <p data-text="footer-text">Based in Tampa, Florida. Serving the Tampa Bay area.</p>
+  </footer>
+
+  <script src="content.js?v=dev"></script>
+  <script src="review.js?v=dev"></script>
+</body>
+</html>
