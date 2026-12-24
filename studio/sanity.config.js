@@ -50,10 +50,13 @@ export default defineConfig({
   },
 
   document: {
-    // Only publish/discard for the single documents (no delete or duplicate)
+    // Only publish/discard for the single documents (no delete or duplicate). Requested times only
+    // get Delete: publishing one would make the customer's name and phone public.
     actions: (actions, {schemaType}) =>
       singletonTypes.has(schemaType)
         ? actions.filter(({action}) => ['publish', 'discardChanges', 'restore'].includes(action))
-        : actions,
+        : schemaType === 'slotHold'
+          ? actions.filter(({action}) => action === 'delete')
+          : actions,
   },
 })
