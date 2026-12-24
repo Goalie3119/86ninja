@@ -215,7 +215,39 @@
   [nameInput, phoneInput].forEach((el) =>
     el.addEventListener("input", () => el.getAttribute("aria-invalid") === "true" && stepChecks[4]()));
 
-  // ---------- Address suggestions (from /api/address) as they type ----------
+  // ---------- Address suggestions as they type ----------
+  // From Photon (https://photon.komoot.io), a free OpenStreetMap address search with no key. The
+  // browser asks it directly (it refuses requests from Cloudflare's servers).
+  const PHOTON = "https://photon.komoot.io/api/";
+  const FLORIDA_BOX = "-87.7,24.4,-79.9,31.1";          // results limited to (roughly) Florida
+  const TAMPA = { lat: "27.95", lon: "-82.46" };         // and ranked by distance from Tampa
+  const STATE_ABBR = { Florida: "FL", Georgia: "GA", Alabama: "AL" };
+  const addressCache = new Map();
+
+  // "4202 West Kennedy Boulevard, Tampa, FL 33606", up to 5 of them
+  async function findAddresses(q, signal) {
+    if (addressCache.has(q)) return addressCache.get(q);
+    const params = new URLSearchParams({ q, limit: "8", lang: "en", bbox: FLORIDA_BOX, ...TAMPA });
+    const data = await fetch(`${PHOTON}?${params}`, { signal }).then((res) => res.json());
+    // When only the street is known, keep the house number they typed
+    const typedNumber = q.match(/^\d+[a-z]?(?=\s)/i)?.[0];
+    const seen = new Set();
+    const results = [];
+    for (const { properties: p = {} } of data.features || []) {
+      const street = p.street || p.name;
+      if (!["house", "street"].includes(p.type) || !street || !(p.city || p.district)) continue;
+      const number = p.housenumber || (p.type === "street" ? typedNumber : "");
+      const place = [p.city || p.district, [STATE_ABBR[p.state] || p.state, p.postcode].filter(Boolean).join(" ")].join(", ");
+      const key = `${number} ${street} ${p.city}`.toLowerCase();
+      if (seen.has(key)) continue;
+      seen.add(key);
+      results.push(`${number ? `${number} ` : ""}${street}, ${place}`);
+      if (results.length === 5) break;
+    }
+    addressCache.set(q, results);
+    return results;
+  }
+
   const addressList = document.getElementById("address-list");
   let addressOptions = [];
   let activeOption = -1;
@@ -250,9 +282,8 @@
     addressTimer = setTimeout(async () => {
       addressSearch = new AbortController();
       try {
-        const res = await fetch(`/api/address?q=${encodeURIComponent(q)}`, { signal: addressSearch.signal });
-        const data = await res.json();
-        if (addressInput.value.trim() === q) showAddresses(data.results || []);
+        const results = await findAddresses(q, addressSearch.signal);
+        if (addressInput.value.trim() === q) showAddresses(results);
       } catch {} // no suggestions; they can still type the whole address
     }, 250);
   });
