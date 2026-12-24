@@ -125,7 +125,7 @@ async function addressSearch(request, url) {
   const api = new URL("https://photon.komoot.io/api/");
   api.search = new URLSearchParams({ q, limit: "8", lang: "en", bbox: FLORIDA_BOX, ...TAMPA });
   const res = await fetch(api, { headers: { "user-agent": `Dojoglow booking form (https://${SITE_HOST})` } }).catch(() => null);
-  if (!res?.ok) return json({ ok: false, results: [] }, 502);
+  if (!res?.ok) return json({ ok: false, results: [], upstream: res?.status || "unreachable" }, 502);
   const data = await res.json().catch(() => ({}));
 
   // When only the street is known, keep the house number they typed: "4202 W Kennedy Blvd"
