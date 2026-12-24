@@ -4,6 +4,7 @@
 //   POST /api/book          booking requests (below)
 //   GET  /api/review/check  whether a customer's private review link is valid and unused
 //   POST /api/review        a review sent through that link, saved to Sanity as an unpublished draft
+//   GET  /api/slots         open times he listed in Sanity that no one has requested yet
 //
 // Each booking request is delivered two ways at once:
 //   - an email through Resend (https://resend.com), usually within seconds
@@ -19,7 +20,8 @@
 //   NTFY_TOKEN      ntfy.sh account access token. Without one, ntfy limits messages by sending
 //                   address, and Cloudflare's addresses are shared with countless other sites.
 //   REVIEW_SECRET   signs review links so only real customers (with a booking reference) can review
-//   SANITY_WRITE_TOKEN  Sanity API token (Editor) used to save submitted reviews as drafts
+//   SANITY_WRITE_TOKEN  Sanity API token (Contributor) used to save submitted reviews and requested
+//                       times as drafts, and to read those drafts
 
 const MAX_BODY = 6000;   // bytes; a booking is well under this
 const MAX_FIELD = 300;   // characters per field (notes get more)
@@ -45,6 +47,7 @@ export default {
     if (url.pathname === "/api/book") return book(request, env, url);
     if (url.pathname === "/api/review/check") return reviewCheck(request, env, url);
     if (url.pathname === "/api/review") return reviewSubmit(request, env, url);
+    if (url.pathname === "/api/slots") return slotsList(env);
     return env.ASSETS.fetch(request);
   },
 };
@@ -90,6 +93,21 @@ async function book(request, env, url) {
   };
   if (!booking.name || digits.length !== 10) return json({ ok: false, error: "Missing name or phone" }, 400);
 
+  // One of his open times: hold it for them first, so no one else can request it
+  const slotKey = field("slotKey", 40);
+  let held = false;
+  if (slotKey) {
+    try {
+      held = await holdSlot(env, slotKey, booking);
+      if (!held) return json({ ok: false, taken: true }, 409);
+      booking.slot = held.label;
+    } catch (err) {
+      // Sanity unreachable: still send the request, and say the time couldn't be held
+      console.error("Couldn't hold open time", err);
+      booking.slot = `${field("slotLabel", 60)} (couldn't hold it on the site; check no one else has it)`;
+    }
+  }
+
   booking.reviewLink = await reviewLink(env, booking).catch(() => "");
   const [email, alert] = await Promise.allSettled([sendEmail(booking, env), sendAlert(booking, env)]);
   const result = {
@@ -97,8 +115,77 @@ async function book(request, env, url) {
     email: email.status === "fulfilled" ? "sent" : String(email.reason?.message || email.reason),
     alert: alert.status === "fulfilled" ? "sent" : String(alert.reason?.message || alert.reason),
   };
-  if (!result.ok) console.error("Booking not delivered", result);
+  if (!result.ok) {
+    console.error("Booking not delivered", result);
+    // He never heard about it, so offer the time again
+    if (held) await releaseSlot(env, slotKey).catch((err) => console.error("Couldn't release open time", err));
+  }
   return json(result, result.ok ? 200 : 502);
+}
+
+// ---------- Open times ----------
+// He lists times he can start an install in Sanity Studio (Availability). The booking form offers
+// the ones still free. Requesting one saves a private hold (drafts.slothold-<time's key>) and the
+// time stops showing; deleting the hold in the Studio (Requested Times) offers it again.
+const SLOT_LEAD_MS = 2 * 60 * 60 * 1000; // times starting in less than 2 hours aren't offered
+const slotLabel = (iso) => new Intl.DateTimeFormat("en-US", {
+  timeZone: "America/New_York", weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit",
+}).format(new Date(iso));
+
+async function openTimes(env) {
+  const q = new URLSearchParams({
+    query: `{ "times": *[_id == "availability"][0].times[defined(start)]{ _key, start }, "held": *[_type == "slotHold"].slotKey }`,
+    perspective: "raw", // the holds are drafts; "availability" itself is only the published version
+  });
+  const { result } = await sanity(env, `query/${SANITY.dataset}?${q}`);
+  const held = new Set(result?.held || []);
+  const soonest = Date.now() + SLOT_LEAD_MS;
+  return (result?.times || [])
+    .filter((t) => !held.has(t._key) && Date.parse(t.start) > soonest)
+    .sort((a, b) => Date.parse(a.start) - Date.parse(b.start))
+    .map((t) => ({ key: t._key, start: t.start, label: slotLabel(t.start) }));
+}
+
+async function slotsList(env) {
+  try {
+    return json({ ok: true, times: (await openTimes(env)).slice(0, 40) });
+  } catch (err) {
+    console.error("Open times failed", err);
+    return json({ ok: false, times: [] }, 503);
+  }
+}
+
+// The open time if it's now held for them, or false if it's gone (taken, removed or too soon)
+async function holdSlot(env, key, bk) {
+  const slot = (await openTimes(env)).find((t) => t.key === key);
+  if (!slot) return false;
+  try {
+    await sanity(env, `mutate/${SANITY.dataset}`, {
+      method: "POST",
+      // "create" fails if the hold already exists, so two people can't both get the same time
+      body: JSON.stringify({ mutations: [{ create: {
+        _id: `drafts.slothold-${key}`,
+        _type: "slotHold",
+        slotKey: key,
+        start: slot.start,
+        customer: bk.name,
+        phone: bk.phone,
+        bookingRef: bk.ref,
+        requestedAt: new Date().toISOString(),
+      } }] }),
+    });
+  } catch (err) {
+    if (String(err.message).startsWith("Sanity 409")) return false;
+    throw err;
+  }
+  return slot;
+}
+
+async function releaseSlot(env, key) {
+  await sanity(env, `mutate/${SANITY.dataset}`, {
+    method: "POST",
+    body: JSON.stringify({ mutations: [{ delete: { id: `drafts.slothold-${key}` } }] }),
+  });
 }
 
 // ---------- Email (Resend) ----------
@@ -116,8 +203,8 @@ async function sendEmail(bk, env) {
     ["Wants", bk.services],
     ["Star package", bk.starPackage || "(no headliner)"],
     ["Estimate", bk.estimate || "(quote needed)"],
-    ["Preferred date", bk.date || "Flexible"],
-    ["Time of day", bk.time || "Any Time"],
+    ...(bk.slot ? [["Open time picked", `${bk.slot}\nHeld for them on the site. Delete it under Requested Times in Sanity Studio to offer it again.`]]
+      : [["Preferred date", bk.date || "Flexible"], ["Time of day", bk.time || "Any Time"]]),
     ["Address", bk.address || "(none given)", bk.address &&
       `${escHtml(bk.address)}<br><a href="https://www.google.com/maps/search/?api=1&amp;query=${encodeURIComponent(bk.address)}">Open in Maps</a>`],
     ["Notes", bk.notes || "(none)"],
@@ -174,7 +261,7 @@ async function sendAlert(bk, env) {
     bk.car,
     bk.wants,
     bk.estimate && `Estimate: ${bk.estimate}`,
-    `When: ${bk.date || "Flexible"}, ${bk.time || "Any Time"}`,
+    bk.slot ? `Open time: ${bk.slot}` : `When: ${bk.date || "Flexible"}, ${bk.time || "Any Time"}`,
     bk.address && `Where: ${bk.address}`,
     `${bk.phone}, prefers ${bk.reach.toLowerCase()}`,
     bk.notes && `Notes: ${bk.notes.slice(0, MAX_FIELD)}`,
@@ -243,7 +330,7 @@ async function validKey(env, ref, key) {
 
 async function sanity(env, path, init = {}) {
   const token = clean(env.SANITY_WRITE_TOKEN);
-  if (!token) throw new Error("Reviews aren't set up yet");
+  if (!token) throw new Error("Sanity isn't set up yet");
   const res = await fetch(`https://${SANITY.project}.api.sanity.io/${SANITY.api}/data/${path}`, {
     ...init,
     headers: { authorization: `Bearer ${token}`, "content-type": "application/json", ...(init.headers || {}) },

@@ -564,6 +564,8 @@ h3 { font-size: 1.15rem; }
 }
 .chip input:checked + span { color: #fff; border-color: var(--glow-hi); box-shadow: 0 0 10px var(--glow), inset 0 0 8px var(--glow-soft); }
 .chip input:focus-visible + span { outline: 2px solid var(--glow); outline-offset: 3px; }
+.open-times > .chips, .open-times .field-error { width: 100%; }
+.own-time:not([hidden]) { display: contents; }
 
 /* Review screen */
 .summary { margin: 0; display: grid; border-top: 1px solid var(--line); }

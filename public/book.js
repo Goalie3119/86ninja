@@ -195,7 +195,11 @@
       document.getElementById("err-car").textContent = missing ? "Choose the year, make and model of your car." : "";
       return missing;
     },
-    3: () => null,
+    3: () => {
+      const ok = !openTimes.length || picked("slot");
+      setError("err-slot", null, ok ? "" : "Pick a time, or None of These Work.");
+      return ok ? null : openList.querySelector("input");
+    },
     4: () => {
       const nameOk = setError("err-name", nameInput, nameInput.value.trim().length >= 2 ? "" : "Enter your name.");
       const v = phoneInput.value.trim();
@@ -214,6 +218,39 @@
     el.addEventListener("change", () => document.getElementById("err-car").textContent && stepChecks[2]()));
   [nameInput, phoneInput].forEach((el) =>
     el.addEventListener("input", () => el.getAttribute("aria-invalid") === "true" && stepChecks[4]()));
+
+  // ---------- Open times he listed in Sanity Studio (from /api/slots) ----------
+  // When there are some, they pick one or "None of These Work"; that (or no open times at all)
+  // shows the usual date and time-of-day choices.
+  const openBox = document.getElementById("open-times");
+  const openList = document.getElementById("open-time-list");
+  const ownTime = document.getElementById("own-time");
+  let openTimes = [];
+
+  const pickedSlot = () => openTimes.find((t) => t.key === picked("slot"));
+  function updateOwnTime() {
+    ownTime.hidden = openTimes.length > 0 && picked("slot") !== "none";
+  }
+  function loadSlots() {
+    return fetch("/api/slots", { cache: "no-store" })
+      .then((res) => res.json())
+      .then((data) => data.times || [])
+      .catch(() => []) // no open times shown; the usual date and time choices still work
+      .then((times) => {
+        const was = picked("slot");
+        openTimes = times;
+        openList.innerHTML = times.map((t) => `<label class="chip"><input type="radio" name="slot" value="${esc(t.key)}"><span>${esc(t.label)}</span></label>`).join("")
+          + `<label class="chip"><input type="radio" name="slot" value="none"><span>None of These Work</span></label>`;
+        form.querySelectorAll('input[name="slot"]').forEach((r) => { r.checked = r.value === was; });
+        openBox.hidden = !times.length;
+        updateOwnTime();
+      });
+  }
+  const slotsReady = loadSlots();
+  openBox.addEventListener("change", () => {
+    updateOwnTime();
+    setError("err-slot", null, "");
+  });
 
   // ---------- Address suggestions as they type ----------
   // From Photon (https://photon.komoot.io), a free OpenStreetMap address search with no key. The
@@ -315,7 +352,7 @@
       ["What", services.join(", "), 1],
       ...(starBox.checked && packageText() ? [["Stars", packageText(), 1]] : []),
       ["Car", carValue().text, 2],
-      ["When", `${prettyDate(dateInput.value)}, ${picked("time") || "Any Time"}`, 3],
+      ["When", pickedSlot()?.label || `${prettyDate(dateInput.value)}, ${picked("time") || "Any Time"}`, 3],
       ...(addressInput.value.trim() ? [["Where", addressInput.value.trim(), 3]] : []),
       ["You", `${nameInput.value.trim()}, ${isPhone(phoneInput.value) ? prettyPhone(phoneInput.value) : phoneInput.value} (${picked("reach") === "Call" ? "call" : "text"})`, 4],
     ];
@@ -396,7 +433,7 @@
       package: picked("package"),
       year: yearSel.value, make: makeSel.value, model: modelSel.value,
       makeOther: makeOther.value, modelOther: modelOther.value,
-      date: dateInput.value, time: picked("time"), address: addressInput.value,
+      date: dateInput.value, time: picked("time"), slot: picked("slot"), address: addressInput.value,
       name: nameInput.value, phone: phoneInput.value, reach: picked("reach"),
       notes: form.elements.notes.value, furthest,
     };
@@ -414,6 +451,7 @@
     updatePackages();
     const setRadio = (name, value) => form.querySelectorAll(`input[name="${name}"]`).forEach((r) => { if (value) r.checked = r.value === value; });
     setRadio("time", d.time);
+    slotsReady.then(() => { setRadio("slot", d.slot); updateOwnTime(); });
     setRadio("reach", d.reach);
     if (d.date && d.date >= dateInput.min) dateInput.value = d.date;
     addressInput.value = d.address || "";
@@ -457,6 +495,7 @@
     const name = nameInput.value.trim();
     const phone = prettyPhone(phoneInput.value);
     const reach = picked("reach") || "Text";
+    const slot = pickedSlot();
     const short = services.map((s) => (s === "Starlight Headliner" && packageText() ? `Starlight (${packageText().split(",")[0]})` : s)).join(" + ");
 
     const booking = {
@@ -468,8 +507,10 @@
       services: services.join(", "),
       starPackage: starBox.checked ? packageText() : "",
       estimate: estimateText(),
-      date: dateInput.value ? prettyDate(dateInput.value) : "",
-      time: picked("time") || "Any Time",
+      date: slot ? "" : dateInput.value ? prettyDate(dateInput.value) : "",
+      time: slot ? "" : picked("time") || "Any Time",
+      slotKey: slot?.key || "",
+      slotLabel: slot?.label || "",
       address: addressInput.value.trim(),
       notes: form.elements.notes.value.trim(),
       ref,
@@ -487,6 +528,14 @@
         body: JSON.stringify(booking),
       });
       const data = await res.json().catch(() => ({}));
+      if (data.taken) {
+        // Someone else just requested that time: show what's still open
+        await loadSlots();
+        go(3);
+        setError("err-slot", null, "Sorry, that time was just taken. Pick another one.");
+        openList.querySelector("input")?.focus();
+        return;
+      }
       if (!res.ok || !data.ok) throw new Error(`${data.email || ""} / ${data.alert || ""}`.trim() || res.status);
       if (data.email !== "sent" || data.alert !== "sent") console.warn("Booking partly delivered:", data);
 
@@ -496,7 +545,7 @@
       document.querySelector(".wizard-sub").hidden = true;
       const done = document.getElementById("done");
       document.getElementById("done-text").textContent =
-        `Thanks, ${name.split(" ")[0]}. I'll ${reach === "Call" ? "call" : "text"} you at ${phone} within a day with a quote and open dates.`;
+        `Thanks, ${name.split(" ")[0]}. I'll ${reach === "Call" ? "call" : "text"} you at ${phone} within a day with a quote and ${slot ? `to confirm ${slot.label}` : "open dates"}.`;
       document.getElementById("done-ref").textContent = `Your reference: ${ref}`;
       done.hidden = false;
       history.replaceState({ step: LAST }, "", "#sent");

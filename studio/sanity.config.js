@@ -13,7 +13,7 @@ export default defineConfig({
 
   plugins: [
     structureTool({
-      // A plain menu: the three single documents, then reviews sent in by customers
+      // A plain menu: the single documents, then what customers send in (times they requested, reviews)
       structure: (S) =>
         S.list()
           .title('Website')
@@ -22,6 +22,14 @@ export default defineConfig({
               S.listItem().title(title).id(type).child(S.document().schemaType(type).documentId(type).title(title)),
             ),
             S.divider(),
+            S.listItem()
+              .title('Requested Times')
+              .id('slotHold')
+              .child(
+                S.documentTypeList('slotHold')
+                  .title('Requested Times (Delete to Offer Again)')
+                  .defaultOrdering([{field: 'start', direction: 'asc'}]),
+              ),
             S.listItem()
               .title('Customer Reviews')
               .id('customerReview')
@@ -36,9 +44,9 @@ export default defineConfig({
 
   schema: {
     types: schemaTypes,
-    // No "create new" for the single documents, or for customer reviews (customers send those)
+    // No "create new" for the single documents, customer reviews or requested times (customers send those)
     templates: (templates) =>
-      templates.filter(({schemaType}) => !singletonTypes.has(schemaType) && schemaType !== 'customerReview'),
+      templates.filter(({schemaType}) => !singletonTypes.has(schemaType) && !['customerReview', 'slotHold'].includes(schemaType)),
   },
 
   document: {

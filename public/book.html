@@ -121,6 +121,13 @@
       <section class="step" data-step="3" aria-labelledby="s3-title" hidden>
         <h2 id="s3-title" tabindex="-1">When and Where?</h2>
         <p class="step-hint">I'll confirm the exact day and time by text.</p>
+        <!-- Open times from Availability in Sanity Studio; only shown when there are some -->
+        <fieldset class="chips open-times" id="open-times" aria-describedby="err-slot" hidden>
+          <legend>Pick an Open Time</legend>
+          <div class="chips" id="open-time-list"></div>
+          <span class="field-error" id="err-slot"></span>
+        </fieldset>
+        <div class="own-time" id="own-time">
         <label><span>Preferred Date <span class="optional">(Optional)</span></span>
           <input type="date" name="date" id="f-date">
           <span class="field-note">Leave it blank if you're flexible.</span>
@@ -132,6 +139,7 @@
           <label class="chip"><input type="radio" name="time" value="Evening"><span>Evening</span></label>
           <label class="chip"><input type="radio" name="time" value="Any Time" checked><span>Any Time</span></label>
         </fieldset>
+        </div>
         <label><span>Your Address <span class="optional">(Optional)</span></span>
           <span class="address-box">
             <input name="address" id="f-address" autocomplete="off" maxlength="200" placeholder="Start typing your address"
