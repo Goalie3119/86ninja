@@ -4,6 +4,7 @@
 //   POST /api/book          booking requests (below)
 //   GET  /api/review/check  whether a customer's private review link is valid and unused
 //   POST /api/review        a review sent through that link, saved to Sanity as an unpublished draft
+//   GET  /api/address       address suggestions for the booking form (below)
 //
 // Each booking request is delivered two ways at once:
 //   - an email through Resend (https://resend.com), usually within seconds
@@ -45,6 +46,7 @@ export default {
     if (url.pathname === "/api/book") return book(request, env, url);
     if (url.pathname === "/api/review/check") return reviewCheck(request, env, url);
     if (url.pathname === "/api/review") return reviewSubmit(request, env, url);
+    if (url.pathname === "/api/address") return addressSearch(request, url);
     return env.ASSETS.fetch(request);
   },
 };
@@ -99,6 +101,55 @@ async function book(request, env, url) {
   };
   if (!result.ok) console.error("Booking not delivered", result);
   return json(result, result.ok ? 200 : 502);
+}
+
+// ---------- Address suggestions ----------
+// The booking form's address field asks here as the customer types. Suggestions come from Photon
+// (https://photon.komoot.io), a free OpenStreetMap search with no key. Going through the Worker
+// keeps customers' browsers from contacting a third party, and repeat searches come from
+// Cloudflare's cache.
+const FLORIDA_BOX = "-87.7,24.4,-79.9,31.1";          // results limited to (roughly) Florida
+const TAMPA = { lat: "27.95", lon: "-82.46" };         // and ranked by distance from Tampa
+const STATE_ABBR = { Florida: "FL", Georgia: "GA", Alabama: "AL" };
+
+async function addressSearch(request, url) {
+  // Only the site's own pages may use this
+  if (request.headers.get("sec-fetch-site") !== "same-origin") return json({ ok: false, error: "Wrong origin" }, 403);
+  const q = (url.searchParams.get("q") || "").replace(/\s+/g, " ").trim().slice(0, 120);
+  if (q.length < 3) return json({ ok: true, results: [] });
+
+  const cacheKey = new Request(`https://${SITE_HOST}/api/address?q=${encodeURIComponent(q.toLowerCase())}`);
+  const cached = await caches.default.match(cacheKey);
+  if (cached) return cached;
+
+  const api = new URL("https://photon.komoot.io/api/");
+  api.search = new URLSearchParams({ q, limit: "8", lang: "en", bbox: FLORIDA_BOX, ...TAMPA });
+  const res = await fetch(api, { headers: { "user-agent": `Dojoglow booking form (https://${SITE_HOST})` } }).catch(() => null);
+  if (!res?.ok) return json({ ok: false, results: [] }, 502);
+  const data = await res.json().catch(() => ({}));
+
+  // When only the street is known, keep the house number they typed: "4202 W Kennedy Blvd"
+  const typedNumber = q.match(/^\d+[a-z]?(?=\s)/i)?.[0];
+  const seen = new Set();
+  const results = [];
+  for (const { properties: p = {} } of data.features || []) {
+    if (!["house", "street"].includes(p.type) || !p.city && !p.district) continue;
+    const street = p.street || p.name;
+    const number = p.housenumber || (p.type === "street" ? typedNumber : "");
+    const place = [p.city || p.district, [STATE_ABBR[p.state] || p.state, p.postcode].filter(Boolean).join(" ")].filter(Boolean).join(", ");
+    const label = `${number ? `${number} ` : ""}${street}, ${place}`;
+    const key = `${number} ${street} ${p.city}`.toLowerCase();
+    if (!street || seen.has(key)) continue;
+    seen.add(key);
+    results.push(label);
+    if (results.length === 5) break;
+  }
+
+  const out = new Response(JSON.stringify({ ok: true, results }), {
+    headers: { "content-type": "application/json", "cache-control": "public, max-age=86400" },
+  });
+  await caches.default.put(cacheKey, out.clone());
+  return out;
 }
 
 // ---------- Email (Resend) ----------

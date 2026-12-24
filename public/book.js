@@ -215,6 +215,68 @@
   [nameInput, phoneInput].forEach((el) =>
     el.addEventListener("input", () => el.getAttribute("aria-invalid") === "true" && stepChecks[4]()));
 
+  // ---------- Address suggestions (from /api/address) as they type ----------
+  const addressList = document.getElementById("address-list");
+  let addressOptions = [];
+  let activeOption = -1;
+  let addressTimer;
+  let addressSearch;
+
+  function showAddresses(results) {
+    addressOptions = results;
+    activeOption = -1;
+    addressList.innerHTML = results.map((r, i) => `<span class="address-option" role="option" id="addr-${i}" aria-selected="false">${esc(r)}</span>`).join("")
+      + `<span class="address-credit">Addresses &copy; OpenStreetMap</span>`;
+    addressList.hidden = !results.length;
+    addressInput.setAttribute("aria-expanded", String(Boolean(results.length)));
+    addressInput.removeAttribute("aria-activedescendant");
+  }
+  function highlightAddress(i) {
+    activeOption = i;
+    addressList.querySelectorAll(".address-option").forEach((el, n) => el.setAttribute("aria-selected", String(n === i)));
+    if (i >= 0) addressInput.setAttribute("aria-activedescendant", `addr-${i}`);
+  }
+  function pickAddress(i) {
+    addressInput.value = addressOptions[i];
+    showAddresses([]);
+    saveDraft();
+  }
+
+  addressInput.addEventListener("input", () => {
+    clearTimeout(addressTimer);
+    addressSearch?.abort();
+    const q = addressInput.value.trim();
+    if (q.length < 3) return showAddresses([]);
+    addressTimer = setTimeout(async () => {
+      addressSearch = new AbortController();
+      try {
+        const res = await fetch(`/api/address?q=${encodeURIComponent(q)}`, { signal: addressSearch.signal });
+        const data = await res.json();
+        if (addressInput.value.trim() === q) showAddresses(data.results || []);
+      } catch {} // no suggestions; they can still type the whole address
+    }, 250);
+  });
+  addressInput.addEventListener("keydown", (e) => {
+    if (addressList.hidden) return;
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      e.preventDefault();
+      const n = addressOptions.length;
+      highlightAddress(e.key === "ArrowDown" ? (activeOption + 1) % n : (activeOption - 1 + n) % n);
+    } else if (e.key === "Enter" && activeOption >= 0) {
+      e.preventDefault();
+      pickAddress(activeOption);
+    } else if (e.key === "Escape") {
+      showAddresses([]);
+    }
+  });
+  // mousedown, not click, so the field doesn't lose focus (and close the list) first
+  addressList.addEventListener("mousedown", (e) => {
+    const option = e.target.closest(".address-option");
+    e.preventDefault();
+    if (option) pickAddress(Number(option.id.slice(5)));
+  });
+  addressInput.addEventListener("blur", () => showAddresses([]));
+
   // ---------- Review screen ----------
   function buildSummary() {
     const services = serviceBoxes.filter((b) => b.checked).map((b) => b.value);

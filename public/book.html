@@ -133,7 +133,11 @@
           <label class="chip"><input type="radio" name="time" value="Any Time" checked><span>Any Time</span></label>
         </fieldset>
         <label><span>Your Address <span class="optional">(Optional)</span></span>
-          <input name="address" id="f-address" autocomplete="street-address" maxlength="200" placeholder="Street, city">
+          <span class="address-box">
+            <input name="address" id="f-address" autocomplete="off" maxlength="200" placeholder="Start typing your address"
+              role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="address-list">
+            <span class="address-list" id="address-list" role="listbox" aria-label="Address suggestions" hidden></span>
+          </span>
           <span class="field-note">If you're in my area, I can come to you.</span>
         </label>
       </section>

@@ -598,6 +598,18 @@ h3 { font-size: 1.15rem; }
 }
 .book-form input::placeholder, .book-form textarea::placeholder { color: color-mix(in oklab, var(--muted) 60%, transparent); }
 .book-form input:focus, .book-form textarea:focus, .book-form select:focus { outline: none; border-color: var(--glow); }
+
+/* Address suggestions under the address field */
+.address-box { position: relative; display: grid; }
+.address-list {
+  position: absolute; z-index: 5; top: calc(100% + 4px); left: 0; right: 0;
+  display: grid; padding: 4px; border: 1px solid var(--glow); border-radius: 10px;
+  background: var(--suede-2); box-shadow: 0 8px 24px rgb(0 0 0 / .6), 0 0 14px var(--glow-faint);
+}
+.address-list[hidden] { display: none; }
+.address-option { padding: 10px 12px; border-radius: 7px; color: var(--star); cursor: pointer; }
+.address-option:hover, .address-option[aria-selected="true"] { background: var(--glow-soft); }
+.address-credit { padding: 4px 12px 2px; font-size: .72rem; color: var(--muted); }
 form.book-form :is(input, select, textarea)[aria-invalid="true"] { border-color: #ff6b81; box-shadow: 0 0 0 1px #ff6b81; }
 .book-form fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: 8px; }
 /* Grouped fields sit in an outlined panel with the group name set into the border */
