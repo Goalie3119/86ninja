@@ -153,8 +153,10 @@
   function estimateText() {
     const parts = [];
     if (starBox.checked && packageText()) parts.push(`Starlight Headliner (${packageText()})`);
-    const others = serviceBoxes.filter((b) => b.checked && b !== starBox).map((b) => b.value);
-    if (others.length) parts.push(`${others.join(" and ")} ${others.length > 1 ? "are" : "is"} quoted per car`);
+    // Prices come from the service cards, so edits in Sanity carry through
+    serviceBoxes.filter((b) => b.checked && b !== starBox).forEach((b) => {
+      parts.push(`${b.value} (${b.closest(".svc-card").querySelector(".svc-price").textContent})`);
+    });
     return parts.join(". ");
   }
 

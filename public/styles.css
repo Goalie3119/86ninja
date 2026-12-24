@@ -166,14 +166,14 @@ h3 { font-size: 1.15rem; }
 /* Services: long rows, like a spec sheet, not cards */
 .work h2 { margin-bottom: 24px; }
 .service {
-  display: grid; grid-template-columns: minmax(0, 15rem) minmax(0, 1fr) auto; gap: 16px 40px;
+  display: grid; grid-template-columns: minmax(0, 15rem) minmax(0, 1fr) 15rem; gap: 16px 40px;
   padding: 32px 0;
   border-top: 1px solid var(--line);
 }
 .service:last-child { border-bottom: 1px solid var(--line); }
 .service h3 { padding-top: 4px; color: var(--glow); text-shadow: 0 0 12px var(--glow-soft); }
 .service p { margin: 0; color: var(--muted); max-width: 34rem; }
-.service dl { display: grid; grid-template-columns: repeat(3, auto); gap: 4px 28px; margin: 0; }
+.service dl { display: grid; gap: 4px 28px; margin: 0; }
 .service dl div { display: contents; }
 .service dt { grid-row: 1; font-size: .8rem; color: var(--muted); }
 .service dd { grid-row: 2; margin: 0; font-weight: 600; white-space: nowrap; }
@@ -388,7 +388,7 @@ h3 { font-size: 1.15rem; }
   border-left: 2px solid var(--glow-hi); border-bottom: 2px solid var(--glow-hi); transform: rotate(-45deg);
   filter: drop-shadow(0 0 3px var(--glow));
 }
-.starlight-book { grid-column: 3; }
+.service-book { grid-column: 3; }
 
 /* Shop: kits from the Shopify store */
 .kit-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
@@ -666,7 +666,7 @@ body.menu-open .to-top { opacity: 0; visibility: hidden; }
   .book { grid-template-columns: 1fr; gap: 24px; }
   .kit-cards { grid-template-columns: 1fr 1fr; }
   .kit { grid-template-columns: 1fr; gap: 20px; }
-  .starlight-book { grid-column: auto; }
+  .service-book { grid-column: auto; }
   .ninja { grid-template-columns: 1fr; gap: 8px; }
   .ninja-photo { max-width: 420px; }
   .review-grid { grid-template-columns: 1fr 1fr; }
@@ -721,7 +721,7 @@ body.menu-open .to-top { opacity: 0; visibility: hidden; }
   .ninja-photo { max-width: none; margin-bottom: 24px; }
   .ninja-stats { gap: 28px; }
   .service { padding: 26px 0; gap: 12px; }
-  .service .tiers { gap: 4px 0; justify-content: space-between; grid-template-columns: repeat(3, auto); }
+  .service .tiers { justify-content: start; }
 
   /* Gallery and reviews become swipeable rows */
   .grid, .review-grid {
