@@ -25,11 +25,25 @@ export const availability = defineType({
           name: 'openTime',
           title: 'Open Time',
           fields: [
-            defineField({name: 'start', title: 'Start Time', type: 'datetime', options: {timeStep: 15}, validation: (r) => r.required()}),
+            defineField({
+              name: 'start',
+              title: 'Start Time',
+              type: 'datetime',
+              options: {timeStep: 15},
+              validation: (r) => [
+                r.required(),
+                // Matches the website, which skips times starting in less than 2 hours
+                r.custom((v) => !v || Date.parse(v) > Date.now() + 2 * 60 * 60 * 1000 ||
+                  "This time is in the past or less than 2 hours away, so it won't show on the booking page.").warning(),
+              ],
+            }),
           ],
           preview: {
             select: {start: 'start'},
-            prepare: ({start}) => ({title: start ? formatTime(start) : 'Pick a time'}),
+            prepare: ({start}) => ({
+              title: start ? formatTime(start) : 'Pick a time',
+              subtitle: start && Date.parse(start) <= Date.now() + 2 * 60 * 60 * 1000 ? "Too soon or past: not shown on the site" : undefined,
+            }),
           },
         },
       ],
