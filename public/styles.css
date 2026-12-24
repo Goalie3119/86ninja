@@ -294,6 +294,7 @@ h3 { font-size: 1.15rem; }
 .ninja-stats { list-style: none; display: flex; gap: 36px; padding: 0; margin: 24px 0; }
 .ninja-stats strong { display: block; font: 800 1.9rem/1.1 var(--display); color: var(--star); }
 .ninja-stats li { color: var(--muted); font-size: .95rem; }
+.ninja-links { display: flex; flex-wrap: wrap; gap: 12px; }
 .code-callout {
   display: inline-block; margin: 0 0 24px; padding: 12px 16px; border-radius: 10px;
   background: var(--surface); border: 1px dashed var(--glow); color: var(--star) !important;
@@ -310,7 +311,8 @@ h3 { font-size: 1.15rem; }
 .proof { border-block: 1px solid var(--line); background: rgb(0 0 0 / .7); box-shadow: 0 0 30px var(--glow-faint); }
 .proof ul {
   list-style: none; margin: 0 auto; padding: 22px var(--gutter); max-width: var(--max);
-  display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px;
+  /* Columns size to their text with equal space between, so a long stat doesn't get squeezed */
+  display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; gap: 16px 40px;
 }
 .proof li { color: var(--muted); font-size: .95rem; }
 .proof strong {
@@ -761,7 +763,7 @@ body.menu-open .to-top { opacity: 0; visibility: hidden; }
   .kit-dialog-close { position: sticky; top: 10px; margin: 10px 10px 0 auto; float: none; display: grid; }
   .kit-actions .btn { flex: 1; text-align: center; }
   .shop { padding-top: 92px; }
-  .proof ul { grid-template-columns: 1fr 1fr; gap: 18px 12px; }
+  .proof ul { grid-template-columns: 1fr 1fr; justify-content: stretch; gap: 18px 12px; }
   .star-packages { margin-left: 0; }
   .brand img { height: 38px; }
   .hero-logo img { width: min(78vw, 340px); }

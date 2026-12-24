@@ -126,6 +126,7 @@
   const packages = document.getElementById("star-packages");
   const packageRadios = [...form.querySelectorAll('input[name="package"]')];
   const dateInput = document.getElementById("f-date");
+  const addressInput = document.getElementById("f-address");
   const nameInput = document.getElementById("f-name");
   const phoneInput = document.getElementById("f-phone");
   const estimateEl = document.getElementById("estimate");
@@ -222,6 +223,7 @@
       ...(starBox.checked && packageText() ? [["Stars", packageText(), 1]] : []),
       ["Car", carValue().text, 2],
       ["When", `${prettyDate(dateInput.value)}, ${picked("time") || "Any Time"}`, 3],
+      ...(addressInput.value.trim() ? [["Where", addressInput.value.trim(), 3]] : []),
       ["You", `${nameInput.value.trim()}, ${isPhone(phoneInput.value) ? prettyPhone(phoneInput.value) : phoneInput.value} (${picked("reach") === "Call" ? "call" : "text"})`, 4],
     ];
     const notes = form.elements.notes.value.trim();
@@ -301,7 +303,7 @@
       package: picked("package"),
       year: yearSel.value, make: makeSel.value, model: modelSel.value,
       makeOther: makeOther.value, modelOther: modelOther.value,
-      date: dateInput.value, time: picked("time"),
+      date: dateInput.value, time: picked("time"), address: addressInput.value,
       name: nameInput.value, phone: phoneInput.value, reach: picked("reach"),
       notes: form.elements.notes.value, furthest,
     };
@@ -321,6 +323,7 @@
     setRadio("time", d.time);
     setRadio("reach", d.reach);
     if (d.date && d.date >= dateInput.min) dateInput.value = d.date;
+    addressInput.value = d.address || "";
     nameInput.value = d.name || "";
     phoneInput.value = d.phone || "";
     form.elements.notes.value = d.notes || "";
@@ -374,6 +377,7 @@
       estimate: estimateText(),
       date: dateInput.value ? prettyDate(dateInput.value) : "",
       time: picked("time") || "Any Time",
+      address: addressInput.value.trim(),
       notes: form.elements.notes.value.trim(),
       ref,
       honey: form.elements._honey.value,
@@ -406,7 +410,7 @@
       document.getElementById("done-title").focus();
     } catch (err) {
       console.error("Booking request failed:", err);
-      status.textContent = "Your request didn't go through. Check your connection and try again, or message me on TikTok @86ninja_.";
+      status.textContent = "Your request didn't go through. Check your connection and try again, or message me on TikTok or Instagram @dojo.glow.";
       status.className = "form-status error";
     } finally {
       btnSend.disabled = false;

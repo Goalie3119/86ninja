@@ -84,6 +84,7 @@ async function book(request, env, url) {
     estimate: field("estimate"),
     date: field("date"),
     time: field("time"),
+    address: field("address"),
     notes: field("notes", 1500),
     ref: field("ref").slice(0, 20),
   };
@@ -117,6 +118,8 @@ async function sendEmail(bk, env) {
     ["Estimate", bk.estimate || "(quote needed)"],
     ["Preferred date", bk.date || "Flexible"],
     ["Time of day", bk.time || "Any Time"],
+    ["Address", bk.address || "(none given)", bk.address &&
+      `${escHtml(bk.address)}<br><a href="https://www.google.com/maps/search/?api=1&amp;query=${encodeURIComponent(bk.address)}">Open in Maps</a>`],
     ["Notes", bk.notes || "(none)"],
     ["Reference", bk.ref],
     ...(bk.reviewLink ? [["Review link", bk.reviewLink,
@@ -172,6 +175,7 @@ async function sendAlert(bk, env) {
     bk.wants,
     bk.estimate && `Estimate: ${bk.estimate}`,
     `When: ${bk.date || "Flexible"}, ${bk.time || "Any Time"}`,
+    bk.address && `Where: ${bk.address}`,
     `${bk.phone}, prefers ${bk.reach.toLowerCase()}`,
     bk.notes && `Notes: ${bk.notes.slice(0, MAX_FIELD)}`,
     bk.ref && `Ref ${bk.ref}`,
